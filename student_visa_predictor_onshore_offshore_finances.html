@@ -1,0 +1,1029 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Student Visa Predictor</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap">
+<style>
+/* Layout: a calm two-column consultation desk. Left = guided questions in short cards, right = live result that stays in view. */
+:root {
+  --bg: #f4f5fa;
+  --surface: #ffffff;
+  --surface-2: #eff1f8;
+  --line: #e1e4ee;
+  --ink: #161a2e;
+  --ink-2: #474d6b;
+  --ink-3: #747b99;
+  --accent: #3a4fe0;
+  --accent-ink: #ffffff;
+  --accent-soft: #e8ebff;
+  --on: #0b7a53;
+  --on-soft: #e2f5ec;
+  --off: #bf3328;
+  --off-soft: #fdebe8;
+  --warn: #8f5200;
+  --warn-soft: #fff2d9;
+  --shadow: 0 1px 2px rgba(22,26,46,.05), 0 6px 20px rgba(22,26,46,.05);
+  --font-head: 'Manrope', 'Inter', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1220; --surface: #181c30; --surface-2: #20253d; --line: #2c3252;
+    --ink: #eceffd; --ink-2: #b0b6d4; --ink-3: #8189ab;
+    --accent: #8fa0ff; --accent-ink: #0f1220; --accent-soft: #262d5c;
+    --on: #4fd6a2; --on-soft: #12342a; --off: #ff9186; --off-soft: #3b1d1b;
+    --warn: #f2b65c; --warn-soft: #392c12;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1220; --surface: #181c30; --surface-2: #20253d; --line: #2c3252;
+  --ink: #eceffd; --ink-2: #b0b6d4; --ink-3: #8189ab;
+  --accent: #8fa0ff; --accent-ink: #0f1220; --accent-soft: #262d5c;
+  --on: #4fd6a2; --on-soft: #12342a; --off: #ff9186; --off-soft: #3b1d1b;
+  --warn: #f2b65c; --warn-soft: #392c12;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 14px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+h1, h2, h3, h4 { font-family: var(--font-head); margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.wrap { max-width: 1180px; margin: 0 auto; }
+
+/* Header */
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px; }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.logo { width: 38px; height: 38px; border-radius: 11px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; flex: none; }
+.brand h1 { font-size: 19px; font-weight: 800; letter-spacing: -.01em; }
+.brand p { font-size: 12px; color: var(--ink-3); }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Controls */
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.field > label, .lbl { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.input, select.input, textarea.input {
+  width: 100%; min-height: 40px; padding: 8px 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+}
+textarea.input { min-height: 92px; resize: vertical; }
+.input:focus-visible, .btn:focus-visible, .seg button:focus-visible, .chip:focus-visible, .check input:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+.input[aria-invalid="true"] { border-color: var(--off); }
+.hint { font-size: 12px; color: var(--ink-3); min-height: 0; }
+.err { font-size: 12px; color: var(--off); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 16px;
+  border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  font-weight: 600; cursor: pointer;
+}
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.small { min-height: 34px; padding: 5px 12px; font-size: 13px; }
+.btn.link { border: 0; background: none; color: var(--accent); min-height: 0; padding: 4px 0; font-weight: 600; }
+.seg { display: flex; gap: 6px; }
+.seg button {
+  flex: 1; min-height: 38px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink-2); font-weight: 600; font-size: 13px; cursor: pointer;
+}
+.seg button:hover { background: var(--surface-2); }
+.seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.check { display: flex; align-items: center; gap: 9px; font-weight: 600; color: var(--ink-2); cursor: pointer; min-height: 40px; }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: thin; }
+.tab { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 6px 14px 6px 8px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font-weight: 600; font-size: 13px; cursor: pointer; }
+.tab .step { width: 22px; height: 22px; font-size: 11px; }
+.tab:hover { background: var(--surface-2); }
+.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.tab[aria-selected="true"] .step { background: rgba(255,255,255,.25); color: inherit; }
+.tab.done:not([aria-selected="true"]) .step { background: var(--on-soft); color: var(--on); }
+.tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.nav .btn:only-child { margin-left: auto; }
+
+/* Page grid */
+.grid { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); align-items: start; padding-bottom: 32px; }
+@media (min-width: 980px) { .grid { grid-template-columns: minmax(0, 1fr) 410px; } }
+.col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); min-width: 0; }
+.card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 16px; }
+.step { width: 24px; height: 24px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font: 700 12px var(--font-head); display: grid; place-items: center; flex: none; }
+.card-head h2 { font-size: 16px; font-weight: 700; }
+.card-head p { font-size: 12px; color: var(--ink-3); margin-left: auto; text-align: right; min-width: 0; }
+.row { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 560px) { .row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.row + .row, .block + .block { margin-top: 14px; }
+.block { padding: 14px; border-radius: 12px; background: var(--surface-2); }
+.phone { display: grid; grid-template-columns: 8.6rem minmax(0, 1fr); gap: 8px; }
+.sep { height: 1px; background: var(--line); margin: 18px 0; border: 0; }
+.fade { opacity: .4; pointer-events: none; }
+
+/* Finder */
+.finder { border-color: var(--accent); }
+.finder .src { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); display: inline-block; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); border-radius: 99px;
+  padding: 6px 13px; font-weight: 600; font-size: 13px; cursor: pointer;
+}
+.chip small { color: var(--ink-3); font-weight: 500; margin-left: 4px; }
+.chip:hover { background: var(--surface-2); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.chip[aria-pressed="true"] small { color: inherit; opacity: .8; }
+.empty { padding: 18px; border-radius: 12px; border: 1px dashed var(--line); color: var(--ink-3); text-align: center; }
+.plist { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; max-height: clamp(250px, calc(100vh - 500px), 620px); overflow-y: auto; padding-right: 4px; scrollbar-width: thin; }
+.prov { display: grid; gap: 8px 12px; grid-template-columns: minmax(0, 1fr); padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
+@media (min-width: 560px) { .prov { grid-template-columns: minmax(0, 1fr) 210px; } }
+.prov.is-sel { border-color: var(--accent); background: var(--accent-soft); }
+.prov h4 { font-size: 15px; font-weight: 700; }
+.prov .course { color: var(--ink-2); font-size: 13px; margin-top: 2px; }
+.prov .meta { color: var(--ink-3); font-size: 12px; margin-top: 5px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.prov .fee { display: flex; flex-direction: column; gap: 3px; }
+@media (min-width: 560px) { .prov .fee { align-items: flex-end; text-align: right; } }
+.prov .fee strong { font: 800 17px var(--font-head); font-variant-numeric: tabular-nums; }
+.prov .fee span { font-size: 12px; color: var(--ink-3); }
+.prov .fee .disc { color: var(--on); font-weight: 600; }
+.prov .fee .btn { margin-top: 4px; }
+.tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--surface-2); color: var(--ink-2); margin-left: 6px; vertical-align: middle; }
+.tools-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-top: 14px; }
+.tools-row .field { flex: 1 1 160px; }
+.count { font-size: 12px; color: var(--ink-3); margin-top: 14px; }
+
+/* Result panel */
+.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+@media (min-width: 980px) { .side { position: sticky; top: 14px; max-height: calc(100vh - 108px); overflow-y: auto; padding: 2px; scrollbar-width: thin; } }
+.verdict { border-radius: 16px; padding: 20px; border: 1px solid var(--line); }
+.verdict.on { background: var(--on-soft); border-color: color-mix(in srgb, var(--on) 35%, transparent); }
+.verdict.off { background: var(--off-soft); border-color: color-mix(in srgb, var(--off) 35%, transparent); }
+.pill { display: inline-block; padding: 3px 12px; border-radius: 99px; font: 800 12px var(--font-head); letter-spacing: .06em; }
+.on .pill { background: var(--on); color: var(--surface); }
+.off .pill { background: var(--off); color: var(--surface); }
+.verdict h2 { font-size: 24px; font-weight: 800; letter-spacing: -.02em; margin: 10px 0 8px; line-height: 1.15; }
+.verdict p { font-size: 13px; color: var(--ink-2); }
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 6px 0 14px; flex-wrap: wrap; }
+.total strong { font: 800 30px var(--font-head); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.lines { display: flex; flex-direction: column; gap: 9px; font-size: 13px; }
+.line { display: flex; justify-content: space-between; gap: 14px; color: var(--ink-2); }
+.line b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.line.muted { color: var(--ink-3); }
+.line.muted b { color: var(--ink-3); }
+.callout { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-size: 12px; color: var(--ink-2); display: flex; justify-content: space-between; gap: 12px; }
+.callout.warn { background: var(--warn-soft); color: var(--warn); }
+.two-up { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.opt { padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
+.opt.hot { border-color: var(--accent); background: var(--accent-soft); }
+.opt span { display: block; font-size: 12px; color: var(--ink-3); }
+.opt strong { font: 800 18px var(--font-head); font-variant-numeric: tabular-nums; }
+.opt small { display: block; font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+.notes { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: var(--ink-2); }
+.notes li { display: grid; grid-template-columns: 8px minmax(0, 1fr); gap: 10px; }
+.notes li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-top: 7px; }
+.actions { display: grid; gap: 8px; }
+.actions .btn { width: 100%; }
+
+/* Mobile summary bar */
+.mbar { position: sticky; bottom: 0; z-index: 5; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: var(--surface); border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mbar b { font: 800 16px var(--font-head); font-variant-numeric: tabular-nums; }
+.mbar small { display: block; font-size: 11px; color: var(--ink-3); }
+@media (min-width: 980px) { .mbar { display: none; } }
+
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; padding-block: 12px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-3); }
+.foot a { color: var(--accent); margin-right: 14px; text-decoration: none; }
+.foot a:hover { text-decoration: underline; }
+
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 50; max-width: min(92vw, 460px); background: var(--ink); color: var(--bg); padding: 11px 18px; border-radius: 12px; font-weight: 500; box-shadow: var(--shadow); }
+@media (max-width: 979px) { .toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); } }
+@media (prefers-reduced-motion: no-preference) { .btn, .chip, .seg button, .prov { transition: background-color .15s, border-color .15s; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>
+      </div>
+      <div>
+        <h1>Student Visa Predictor</h1>
+        <p>Subclass 500 · onshore or offshore, provider and funds · rules from 2 Oct 2026</p>
+      </div>
+    </div>
+    <div class="tools">
+      <select id="preset-select" class="input" style="width:auto" aria-label="Load an example case">
+        <option value="same_provider_ext">Example: finishing same course</option>
+        <option value="upgrade_dip_bach">Example: Diploma to Bachelor</option>
+        <option value="downgrade_bach_dip">Example: Bachelor to Diploma</option>
+        <option value="blank">New student (blank)</option>
+      </select>
+      <button type="button" id="reset-btn" class="btn">Reset</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <div class="col">
+
+      <nav class="tabs" id="tabs" role="tablist" aria-label="Consultation steps"></nav>
+
+      <section class="card stepcard" data-step="1" aria-labelledby="h-student">
+        <div class="card-head"><span class="step">1</span><h2 id="h-student">Student</h2></div>
+        <div class="row two">
+          <div class="field">
+            <label for="q-name">Full name</label>
+            <input id="q-name" class="input" type="text" autocomplete="off" placeholder="e.g. Sita Sharma">
+          </div>
+          <div class="field">
+            <label for="q-email">Email</label>
+            <input id="q-email" class="input" type="email" autocomplete="off" placeholder="name@example.com">
+            <p class="err" id="err-email" hidden></p>
+          </div>
+        </div>
+        <div class="row two">
+          <div class="field">
+            <label for="q-phone">Phone (with country code)</label>
+            <div class="phone">
+              <select id="q-cc" class="input" aria-label="Country code"></select>
+              <input id="q-phone" class="input" type="tel" inputmode="tel" autocomplete="off" placeholder="412 345 678">
+            </div>
+            <p class="err" id="err-phone" hidden></p>
+          </div>
+          <div class="field">
+            <label for="q-passport">Passport group</label>
+            <select id="q-passport" class="input">
+              <option value="standard">Standard (e.g. Nepal, India, China)</option>
+              <option value="asean">ASEAN member passport</option>
+              <option value="pacific">Pacific Island / Timor-Leste</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="card stepcard" data-step="2" aria-labelledby="h-visa">
+        <div class="card-head"><span class="step">2</span><h2 id="h-visa">Current visa</h2></div>
+        <div class="row two">
+          <div class="field">
+            <label for="q-expiry">Student visa expiry date</label>
+            <input id="q-expiry" class="input" type="date">
+            <p class="hint" id="expiry-hint"></p>
+          </div>
+          <div class="field">
+            <label for="q-current-visa">Visa held now</label>
+            <select id="q-current-visa" class="input">
+              <option value="500_primary">Student visa (500), primary holder</option>
+              <option value="500_dependant">Student visa (500), dependant</option>
+              <option value="barred_temp">485 / Visitor (600) / 482 / WHV (417, 462)</option>
+              <option value="offshore">Already outside Australia</option>
+            </select>
+          </div>
+        </div>
+        <div class="row two">
+          <div class="field">
+            <label for="q-prev-onshore">Was the current visa applied for onshore?</label>
+            <select id="q-prev-onshore" class="input">
+              <option value="no">No, applied offshore</option>
+              <option value="yes">Yes ($700 STAC applies if onshore again)</option>
+            </select>
+          </div>
+          <div class="field">
+            <span class="lbl">Visa condition</span>
+            <label class="check"><input type="checkbox" id="q-nfs"> No Further Stay (8503)</label>
+          </div>
+        </div>
+      </section>
+
+      <section class="card stepcard" data-step="3" aria-labelledby="h-course">
+        <div class="card-head"><span class="step">3</span><h2 id="h-course">Study history and plan</h2></div>
+        <div class="row two">
+          <div class="field">
+            <label for="q-prev-course">Previous course</label>
+            <input id="q-prev-course" class="input" type="text" placeholder="e.g. Diploma of IT">
+          </div>
+          <div class="field">
+            <label for="q-curr-course">Current or next course</label>
+            <input id="q-curr-course" class="input" type="text" placeholder="e.g. Bachelor of IT">
+          </div>
+        </div>
+        <div class="row two">
+          <div class="field">
+            <label for="q-from-level">Level moving from</label>
+            <select id="q-from-level" class="input">
+              <option value="diploma">Diploma / VET</option>
+              <option value="bachelor">Bachelor</option>
+              <option value="master">Master</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="q-to-level">Level moving to</label>
+            <select id="q-to-level" class="input">
+              <option value="diploma">Diploma / VET</option>
+              <option value="bachelor">Bachelor</option>
+              <option value="master">Master</option>
+              <option value="phd">PhD / Doctoral</option>
+            </select>
+          </div>
+        </div>
+        <div class="block row two">
+          <div class="field">
+            <span class="lbl">Completed the previous course?</span>
+            <div class="seg" role="group" aria-label="Completed the previous course">
+              <button type="button" class="completed-btn" data-completed="yes">Yes</button>
+              <button type="button" class="completed-btn" data-completed="no">Still finishing</button>
+            </div>
+          </div>
+          <div class="field" id="finish-12m-wrap">
+            <span class="lbl">Finishes within 12 months of CoE end?</span>
+            <div class="seg" role="group" aria-label="Finishes within 12 months">
+              <button type="button" class="finish12-btn" data-finish12="yes">Yes</button>
+              <button type="button" class="finish12-btn" data-finish12="no">No</button>
+            </div>
+          </div>
+        </div>
+        <hr class="sep">
+        <div class="field" style="margin-bottom:14px">
+          <span class="lbl">Has the student changed provider?</span>
+          <div class="seg" role="group" aria-label="Changed provider" style="max-width:340px">
+            <button type="button" class="prov-btn" data-changed-prov="no">Same provider</button>
+            <button type="button" class="prov-btn" data-changed-prov="yes">Changed</button>
+          </div>
+        </div>
+        <div class="row two">
+          <div class="field">
+            <label for="q-prev-provider">Previous provider</label>
+            <input id="q-prev-provider" class="input" type="text" placeholder="e.g. KOI, VIT, MIT">
+          </div>
+          <div class="field">
+            <label for="q-curr-provider">Current or new provider</label>
+            <input id="q-curr-provider" class="input" type="text" placeholder="e.g. Wentworth, Churchill">
+          </div>
+        </div>
+      </section>
+
+      <section class="card finder stepcard" data-step="4" id="finder-card" aria-labelledby="h-finder">
+        <div class="card-head"><span class="step">4</span><h2 id="h-finder">Next course and provider</h2><p id="finder-src"></p></div>
+        <div id="finder"></div>
+      </section>
+
+      <section class="card stepcard" data-step="5" aria-labelledby="h-fees">
+        <div class="card-head"><span class="step">5</span><h2 id="h-fees">Tuition and family</h2></div>
+        <div id="fee-note" class="callout" hidden style="margin:0 0 14px"></div>
+        <div class="row two">
+          <div class="field">
+            <label for="q-fee">Tuition fee (AUD)</label>
+            <input id="q-fee" class="input" type="number" min="0" step="100" placeholder="e.g. 10500">
+          </div>
+          <div class="field">
+            <span class="lbl">Is the fee per semester or per year?</span>
+            <div class="seg" role="group" aria-label="Fee basis">
+              <button type="button" class="fee-unit-btn" data-fee-unit="semester">Per semester</button>
+              <button type="button" class="fee-unit-btn" data-fee-unit="annual">Per year</button>
+            </div>
+          </div>
+        </div>
+        <div class="field" style="margin-top:14px">
+          <span class="lbl">Semesters of fees left to pay</span>
+          <div class="seg" role="group" aria-label="Semesters remaining">
+            <button type="button" class="sem-btn" data-sem-rem="1">1</button>
+            <button type="button" class="sem-btn" data-sem-rem="2">2</button>
+            <button type="button" class="sem-btn" data-sem-rem="3">3</button>
+            <button type="button" class="sem-btn" data-sem-rem="4">4+</button>
+          </div>
+        </div>
+        <hr class="sep">
+        <div class="row two">
+          <div class="field">
+            <span class="lbl">Family</span>
+            <label class="check"><input type="checkbox" id="q-partner"> Include partner</label>
+          </div>
+          <div class="field">
+            <label for="q-children">Children included</label>
+            <input id="q-children" class="input" type="number" min="0" max="5" placeholder="0">
+          </div>
+        </div>
+      </section>
+
+      <section class="card stepcard" data-step="6" aria-labelledby="h-remarks">
+        <div class="card-head"><span class="step">6</span><h2 id="h-remarks">Counsellor remarks</h2><p>Goes into the note and the CSV</p></div>
+        <div class="field">
+          <label for="q-remarks">Advice given, documents needed, next steps</label>
+          <textarea id="q-remarks" class="input" placeholder="e.g. Student to send CoE and OSHC details by Friday. Discussed bridging visa A."></textarea>
+        </div>
+      </section>
+    </div>
+
+    <aside class="side" id="results" aria-label="Live result">
+      <div id="verdict"></div>
+      <section class="card" id="finances"></section>
+      <section class="card" id="vac"></section>
+      <section class="card">
+        <h3 class="eyebrow" style="margin-bottom:12px">Save this consultation</h3>
+        <div class="actions">
+          <button type="button" class="btn primary" id="copy-note-btn">Copy consultation note</button>
+          <button type="button" class="btn" id="csv-btn">Download CSV</button>
+          <button type="button" class="btn link" id="row-btn">Copy as a spreadsheet row</button>
+        </div>
+        <p class="hint" style="margin-top:10px">Nothing is stored in this page. Copy the note or download the CSV before you reset or close it.</p>
+      </section>
+      <section class="card">
+        <h3 class="eyebrow">Key notes for this student</h3>
+        <ul class="notes" id="key-notes-list"></ul>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <span>Check final eligibility and fees on the Home Affairs site before lodging.</span>
+    <span>
+      <a href="https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/changes-to-student-visa-application-rules-500-590" target="_blank" rel="noopener noreferrer">2 Oct 2026 rules</a>
+      <a href="https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500" target="_blank" rel="noopener noreferrer">Subclass 500</a>
+      <a href="https://immi.homeaffairs.gov.au/visas/getting-a-visa/fees-and-charges/explanation-of-visa-application-charges/subsequent-temporary-application-charge" target="_blank" rel="noopener noreferrer">STAC</a>
+    </span>
+  </footer>
+</div>
+
+<div class="mbar" id="mbar">
+  <div><small id="mbar-label">Lodgement</small><b id="mbar-total"></b></div>
+  <button type="button" class="btn primary small" id="mbar-btn">See result</button>
+</div>
+<div id="toast-box" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Provider data comes only from Education_Poupular_course.xlsx (cleaned).
+  // l=level, f=field, c=course, p=provider, u=fee basis, i=intakes, loc=cities, fees=[{city,amount}], lo/hi=range, d=discount %, sch=scholarship text, off=1 offshore list
+  const DATA = [{"l":"bachelor","f":"it","c":"Bachelor of IT","p":"KOI","u":"semester","i":"Aug, Sep, Nov, Feb","loc":["Sydney","Newcastle"],"fees":[{"city":"Newcastle","amount":6200},{"city":"Sydney","amount":8250}],"d":[20],"off":0},{"l":"bachelor","f":"it","c":"Bachelor of IT","p":"KENT","u":"semester","i":"Nov, Feb","loc":["Sydney","Melbourne"],"fees":[{"city":"Sydney","amount":6800},{"city":"Melbourne","amount":6400}],"d":[20],"off":0},{"l":"bachelor","f":"it","c":"Bachelor of IT","p":"Sydney MET","u":"semester","i":"Nov, Feb","loc":["Sydney"],"fees":[{"city":null,"amount":7100}],"d":[20],"off":0},{"l":"bachelor","f":"it","c":"Bachelor of IT","p":"Victoria University","u":"semester","i":"Nov, Feb","loc":["Sydney","Melbourne"],"fees":[{"city":null,"amount":13000}],"d":[10],"off":0},{"l":"bachelor","f":"it","c":"Bachelor of IT","p":"NAPS","u":"semester","i":"Nov, Feb","loc":["Sydney","Melbourne"],"fees":[{"city":null,"amount":7600}],"d":[20],"off":0},{"l":"bachelor","f":"it","c":"Bachelor of IT","p":"SIHE","u":"trimester","i":"Nov, Feb","loc":["Sydney"],"fees":[{"city":null,"amount":4410}],"d":[10],"off":0},{"l":"bachelor","f":"it","c":"Bachelor of IT","p":"Torrens University","u":"semester","i":"Nov, Feb","loc":["Sydney","Melbourne","Brisbane","Adelaide"],"fees":[{"city":null,"amount":14500}],"d":[5],"off":0},{"l":"bachelor","f":"it","c":"Bachelor of IT","p":"KIHE","u":"semester","i":"Nov, Feb","loc":["Sydney"],"fees":[{"city":null,"amount":6500}],"d":[20],"off":0},{"l":"bachelor","f":"it","c":"Bachelor of IT","p":"AIBI","u":"semester","i":"Nov, Feb","loc":["Sydney","Melbourne","Brisbane","Perth"],"fees":[{"city":null,"amount":6750}],"d":[20],"off":0},{"l":"bachelor","f":"it","c":"Bachelor of IT","p":"Skyline","u":"semester","i":"Nov, Feb","loc":["Sydney"],"fees":[{"city":null,"amount":5500}],"d":[10],"off":0},{"l":"bachelor","f":"it","c":"Bachelor of ICT","p":"Stanley College","u":"semester","i":"Oct, Jan","loc":["Perth","Adelaide"],"fees":[{"city":null,"amount":8900}],"d":[10],"off":0},{"l":"bachelor","f":"it","c":"Bachelor of IT","p":"Crown","u":"semester","i":"Nov, Feb","loc":["Sydney","Canberra"],"fees":[{"city":"Sydney","amount":7650},{"city":"Canberra","amount":7650}],"d":[20],"off":0},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"University of Canberra","u":"semester","i":"Feb","loc":["Sydney","Canberra"],"fees":[{"city":null,"amount":16500}],"off":0},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"University of Wollongong","u":"semester","i":"Feb","loc":["Sydney","Wollongong"],"fees":[{"city":null,"amount":18000}],"off":0},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"Torrens University","u":"semester","i":"Feb","loc":["Sydney","Melbourne","Brisbane","Adelaide"],"fees":[{"city":null,"amount":16500}],"off":0},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"University of New England","u":"semester","i":"Feb","loc":["Sydney","Armidale"],"fees":[{"city":null,"amount":16500}],"off":0},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"Notre Dame","u":"semester","i":"Feb","loc":[],"lt":"NSW, WA, VIC","fees":[{"city":null,"amount":15000}],"off":0},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"CDU","u":"semester","i":"Feb","loc":["Sydney","Brisbane","Darwin"],"fees":[{"city":null,"amount":17000}],"off":0},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"ACU","u":"semester","i":"Feb","loc":["Sydney","Melbourne","Brisbane","Canberra"],"fees":[{"city":null,"amount":16000}],"off":0},{"l":"bachelor","f":"socialwork","c":"Bachelor of Social Work","p":"NAPS","u":"semester","i":"Feb","loc":["Sydney","Melbourne"],"fees":[{"city":null,"amount":10400}],"d":[15],"off":0},{"l":"bachelor","f":"socialwork","c":"Bachelor of Social Work","p":"Sydney MET College","u":"semester","i":"Feb","loc":["Sydney"],"fees":[{"city":null,"amount":9325}],"d":[15],"off":0},{"l":"bachelor","f":"earlychild","c":"Bachelor of Early Childhood","p":"Crown Institute","u":"semester","i":"Nov, Feb","loc":["Sydney","Canberra"],"fees":[{"city":null,"amount":8500}],"d":[5,10],"off":0},{"l":"bachelor","f":"earlychild","c":"Bachelor of Early Childhood","p":"IKON","u":"semester","i":"Sep, Feb","loc":["Sydney","Melbourne","Brisbane","Adelaide"],"fees":[{"city":null,"amount":8500}],"off":0},{"l":"bachelor","f":"earlychild","c":"Bachelor of Early Childhood","p":"Victoria University","u":"semester","i":"Oct, Feb","loc":["Sydney","Melbourne","Brisbane"],"fees":[{"city":null,"amount":12075}],"d":[7],"off":0},{"l":"bachelor","f":"earlychild","c":"Bachelor of Early Childhood","p":"Excelsia College","u":"semester","i":"Sep, Feb","loc":["Sydney"],"fees":[{"city":null,"amount":7800}],"off":0},{"l":"bachelor","f":"earlychild","c":"Bachelor of Early Childhood","p":"NAPS","u":"semester","i":"Nov, Feb","loc":["Sydney","Melbourne"],"fees":[{"city":null,"amount":8500}],"off":0},{"l":"bachelor","f":"hospitality","c":"Bachelor of Hospitality Management","p":"Churchill Institute","u":"semester","i":"Nov, Feb","loc":["Sydney"],"fees":[{"city":null,"amount":6800}],"d":[20],"off":0},{"l":"bachelor","f":"hospitality","c":"Bachelor of Hospitality Management","p":"AIH","u":"semester","i":"Nov, Feb","loc":["Sydney","Melbourne"],"fees":[{"city":null,"amount":7160}],"d":[15],"off":0},{"l":"bachelor","f":"hospitality","c":"Bachelor of Business (Hospitality Can Get Full Credits)","p":"Holmes","u":"semester","i":"Nov, Feb","loc":["Sydney","Melbourne","Brisbane","Gold Coast","Cairns"],"fees":[{"city":null,"amount":6000}],"d":[20],"off":0},{"l":"bachelor","f":"hospitality","c":"Bachelor of Business (Hospitality Can Get Full Credits)","p":"SCI","u":"semester","i":"Nov, Feb","loc":["Sydney"],"fees":[{"city":null,"amount":6000}],"d":[20],"off":0},{"l":"bachelor","f":"hospitality","c":"Bachelor of Hospitality Management","p":"SAHE","u":"semester","i":"Nov, Feb","loc":["Sydney","Adelaide"],"fees":[{"city":null,"amount":6300}],"d":[20],"off":0},{"l":"bachelor","f":"projectmgmt","c":"Bachelor of Project Management","p":"AIH","u":"semester","i":"Nov, Feb","loc":["Sydney","Melbourne"],"fees":[{"city":null,"amount":7160}],"d":[20],"off":0},{"l":"bachelor","f":"projectmgmt","c":"Bachelor of Construction Project Management","p":"Stotts College","u":"semester","i":"Nov, Feb","loc":["Sydney","Melbourne","Brisbane","Perth"],"fees":[{"city":null,"amount":10200}],"d":[0,5],"off":0},{"l":"bachelor","f":"accounting","c":"Bachelor of Accounting","p":"Crown Institute","u":"semester","i":"Nov, Feb","loc":["Sydney","Canberra"],"d":[15],"off":0},{"l":"bachelor","f":"accounting","c":"Bachelor of Accounting","p":"KOI","u":"semester","i":"Nov, Feb","loc":["Sydney","Newcastle"],"d":[20],"off":0},{"l":"bachelor","f":"accounting","c":"Bachelor of Accounting","p":"Holmes Institute","u":"semester","i":"Nov, Feb","loc":["Sydney","Melbourne","Brisbane","Gold Coast","Cairns"],"d":[20],"off":0},{"l":"bachelor","f":"accounting","c":"Bachelor of Accounting","p":"NAPS","u":"semester","i":"Nov, Feb","loc":["Sydney","Melbourne"],"d":[20],"off":0},{"l":"bachelor","f":"accounting","c":"Bachelor of Accounting","p":"Wentworth Institute","u":"semester","i":"Nov, Feb","loc":["Sydney","Canberra"],"fees":[{"city":null,"amount":6800}],"off":0},{"l":"bachelor","f":"accounting","c":"Bachelor of Accounting","p":"AIIHE","u":"semester","i":"Nov, Feb","loc":["Sydney"],"d":[20],"off":0},{"l":"bachelor","f":"media","c":"Bachelor of Interactive Media","p":"Wentworth Institute","u":"semester","i":"Nov, Feb","loc":["Sydney","Canberra"],"fees":[{"city":null,"amount":6800}],"off":0},{"l":"bachelor","f":"business","c":"Bachelor of International Business","p":"AIBI","u":"semester","i":"Nov, Feb","loc":["Sydney","Melbourne","Brisbane","Perth"],"fees":[{"city":null,"amount":6750}],"d":[20],"off":0},{"l":"bachelor","f":"business","c":"Bachelor of Business","p":"Stanley College","u":"semester","i":"Oct, Jan","loc":["Perth","Adelaide"],"fees":[{"city":null,"amount":8250}],"d":[10],"off":0},{"l":"bachelor","f":"business","c":"Bachelor of Enterprise Management Systems","p":"AIBI","u":"semester","i":"Nov, Feb","loc":["Sydney","Melbourne","Brisbane","Perth"],"fees":[{"city":null,"amount":6750}],"d":[20],"off":0},{"l":"bachelor","f":"community","c":"Bachelor of Community Services","p":"Stanley College","u":"semester","i":"Oct, Jan","loc":["Perth","Adelaide"],"fees":[{"city":null,"amount":8900}],"d":[10],"off":0},{"l":"bachelor","f":"community","c":"Bachelor of Community Services","p":"Stotts College","u":"semester","i":"Sep, Mar","loc":["Sydney","Melbourne","Brisbane","Perth","Adelaide"],"fees":[{"city":null,"amount":7425}],"d":[10],"off":0},{"l":"master","f":"socialwork","c":"Master of Social Work","p":"SCI","u":"semester","i":"Nov, Feb","loc":["Sydney"],"fees":[{"city":null,"amount":12500}],"d":[15],"off":0},{"l":"master","f":"socialwork","c":"Master of Social Work","p":"Excelsia College","u":"semester","i":"Sep, Feb","loc":["Sydney"],"fees":[{"city":null,"amount":11000}],"off":0},{"l":"master","f":"socialwork","c":"Master of Social Work","p":"Federation University Australia","u":"semester","i":"Nov, Feb","loc":[],"lt":"Victoria","fees":[{"city":null,"amount":17500}],"off":0},{"l":"master","f":"socialwork","c":"Master of Social Work","p":"University of the Sunshine Coast","u":"annual","i":"Nov, Feb","loc":[],"lt":"Queensland","fees":[{"city":null,"amount":28990}],"off":0},{"l":"master","f":"socialwork","c":"Master of Social Work","p":"Western Sydney University","u":"annual","i":"Nov, Feb","loc":[],"lt":"New South Wales","fees":[{"city":null,"amount":33120}],"off":0},{"l":"master","f":"socialwork","c":"Master of Social Work","p":"Australian College of Applied Professions (ACAP)","u":"annual","i":"Nov, Feb","loc":[],"lt":"Victoria, NSW","fees":[{"city":null,"amount":33277}],"off":0},{"l":"master","f":"accounting","c":"Master of Professional Accounting","p":"Crown Institute","u":"semester","i":"Nov, Feb","loc":["Sydney","Canberra"],"fees":[{"city":"Canberra","amount":9900},{"city":"Sydney","amount":7700}],"d":[15],"off":0},{"l":"master","f":"accounting","c":"Master of Professional Accounting","p":"Holmes Institute","u":"semester","i":"Nov, Feb","loc":["Sydney","Melbourne","Brisbane","Gold Coast","Cairns"],"fees":[{"city":null,"amount":8900}],"d":[15],"off":0},{"l":"master","f":"accounting","c":"Master of Professional Accounting","p":"IMC","u":"semester","i":"Nov, Feb","loc":["Sydney","Perth","Hobart"],"fees":[{"city":null,"amount":11500}],"d":[10],"off":0},{"l":"master","f":"accounting","c":"Master of Professional Accounting","p":"Canterbury Institute of Management","u":"semester","i":"Nov, Feb","loc":["Sydney","Darwin"],"fees":[{"city":null,"amount":10500}],"d":[10],"off":0},{"l":"master","f":"accounting","c":"Master of Professional Accounting","p":"Wentworth Institute","u":"semester","i":"Nov, Feb","loc":["Sydney","Canberra"],"fees":[{"city":null,"amount":7800}],"d":[15],"off":0},{"l":"master","f":"accounting","c":"Master of Professional Accounting","p":"KOI","u":"semester","i":"Aug, Sep, Nov, Feb","loc":["Sydney","Newcastle"],"fees":[{"city":"Sydney","amount":8500},{"city":"Newcastle","amount":6800}],"d":[20],"off":0},{"l":"master","f":"infosys","c":"Master of Information System","p":"KOI","u":"semester","i":"Aug, Sep, Nov, Feb","loc":["Sydney","Newcastle"],"fees":[{"city":"Sydney","amount":8000},{"city":"Newcastle","amount":6400}],"d":[20],"off":0},{"l":"master","f":"infosys","c":"Master of Information System","p":"APEX","u":"semester","i":"Nov, Feb","loc":["Sydney","Melbourne"],"fees":[{"city":null,"amount":7850}],"d":[15],"off":0},{"l":"master","f":"infosys","c":"Master of Information System","p":"Holmes Institute","u":"semester","i":"Jul, Nov","loc":["Sydney","Melbourne","Brisbane","Gold Coast","Cairns"],"fees":[{"city":null,"amount":8900}],"d":[15],"off":0},{"l":"master","f":"nursing","c":"Master of Nursing","p":"La Trobe University","u":"semester","i":"Feb","loc":["Sydney","Melbourne"],"fees":[{"city":null,"amount":21000}],"off":0},{"l":"master","f":"nursing","c":"Master of Nursing","p":"Western Sydney University","u":"semester","i":"Feb","loc":["Sydney"],"fees":[{"city":null,"amount":21000}],"off":0},{"l":"master","f":"nursing","c":"Master of Nursing","p":"University of New England","u":"semester","i":"Oct","loc":["Sydney","Armidale"],"fees":[{"city":null,"amount":17000}],"off":0},{"l":"master","f":"nursing","c":"Master of Nursing","p":"SCU","u":"semester","i":"Feb","loc":["Sydney","Melbourne","Gold Coast","Perth","Lismore","Coffs Harbour"],"fees":[{"city":null,"amount":23000}],"off":0},{"l":"master","f":"projectmgmt","c":"Master of Project Management","p":"APIC","u":"semester","i":"Mar, Jul","loc":["Sydney","Melbourne"],"fees":[{"city":null,"amount":11000}],"d":[15],"off":0},{"l":"master","f":"projectmgmt","c":"Master of Project Management","p":"AIH","u":"semester","i":"Jul, Nov","loc":["Sydney","Melbourne"],"fees":[{"city":null,"amount":9500}],"d":[15],"off":0},{"l":"master","f":"it","c":"Master of IT","p":"KOI","u":"semester","i":"Aug, Sep, Nov, Feb","loc":["Sydney","Newcastle"],"fees":[{"city":null,"amount":8750}],"d":[20],"off":0},{"l":"master","f":"it","c":"Master of IT","p":"SIHE","u":"trimester","i":"Nov, Feb","loc":["Sydney"],"fees":[{"city":null,"amount":4410}],"d":[10],"off":0},{"l":"master","f":"it","c":"Master of IT","p":"Crown Institute","u":"semester","i":"Nov, Feb","loc":["Sydney","Canberra"],"fees":[{"city":"Canberra","amount":9900},{"city":"Sydney","amount":10550}],"d":[15],"off":0},{"l":"master","f":"it","c":"Master of IT","p":"NAPS","u":"semester","i":"Nov, Feb","loc":["Sydney","Melbourne"],"fees":[{"city":null,"amount":8600}],"d":[20],"off":0},{"l":"master","f":"it","c":"Master of IT","p":"Canterbury Institute of Management","u":"semester","i":"Nov, Feb","loc":["Sydney","Darwin"],"fees":[{"city":null,"amount":10500}],"d":[10],"off":0},{"l":"master","f":"it","c":"Master of IT (ADV)","p":"Torrens","u":"semester","i":"Sep, Feb","loc":["Sydney","Melbourne","Brisbane","Adelaide"],"fees":[{"city":null,"amount":17500}],"d":[20],"off":0},{"l":"master","f":"it","c":"Master of IT","p":"Wentworth Institute","u":"semester","i":"Mar, Jul, Nov","loc":["Sydney","Canberra"],"fees":[{"city":null,"amount":8500}],"d":[15],"off":0},{"l":"master","f":"it","c":"Master of IT (ADV)","p":"Victoria University","u":"semester","i":"Nov, Feb","loc":["Sydney","Melbourne","Brisbane"],"fees":[{"city":null,"amount":13600}],"d":[10],"off":0},{"l":"master","f":"it","c":"Master of IT","p":"IMC","u":"semester","i":"Nov, Feb","loc":["Sydney","Perth","Hobart"],"fees":[{"city":null,"amount":11500}],"d":[10],"off":0},{"l":"master","f":"it","c":"Master of IT","p":"UTAS","u":"semester","i":"Feb","loc":["Melbourne","Hobart"],"fees":[{"city":null,"amount":19975}],"off":0},{"l":"master","f":"it","c":"Master of IT","p":"AIBI","u":"semester","i":"Nov, Feb","loc":["Sydney","Melbourne","Brisbane","Perth"],"fees":[{"city":null,"amount":9450}],"d":[20],"off":0},{"l":"master","f":"it","c":"Master of IT","p":"Global HE ( Adelaide)","u":"semester","i":"Nov, Feb","loc":["Adelaide"],"fees":[{"city":null,"amount":8750}],"d":[15],"off":0},{"l":"master","f":"teaching","c":"Master of Teaching (primary)","p":"ACU","u":"semester","i":"Feb","loc":["Sydney","Melbourne","Brisbane","Canberra"],"fees":[{"city":null,"amount":14364}],"off":0},{"l":"master","f":"teaching","c":"Master of Teaching (secondary)","p":"VU Melbourne","u":"semester","i":"Oct, Feb","loc":["Melbourne"],"fees":[{"city":null,"amount":16100}],"off":0},{"l":"master","f":"teaching","c":"Master of Teaching (primary)","p":"Excelsia College","u":"semester","i":"Sep, Feb","loc":["Sydney"],"fees":[{"city":null,"amount":11600}],"off":0},{"l":"master","f":"teaching","c":"Master of Teaching (primary)","p":"SCU","u":"semester","i":"Oct, Feb","loc":["Sydney","Melbourne","Gold Coast","Perth","Lismore","Coffs Harbour"],"fees":[{"city":null,"amount":12500}],"off":0},{"l":"master","f":"teaching","c":"Master of Teaching (primary)","p":"Holmes Institute","u":"semester","i":"Nov, Feb","loc":["Sydney","Melbourne","Brisbane","Gold Coast","Cairns"],"fees":[{"city":null,"amount":13000}],"d":[10],"off":0},{"l":"master","f":"teaching","c":"Master of Teaching (primary)","p":"Charles Darwin University","u":"semester","i":"Nov, Feb","loc":["Sydney","Darwin"],"fees":[{"city":null,"amount":13000}],"off":0},{"l":"master","f":"teaching","c":"Master of Teaching","p":"Curtin University","u":"annual","i":"Nov, Feb","loc":["Perth"],"fees":[{"city":null,"amount":32093}],"off":0},{"l":"master","f":"business","c":"Master of Business Administration","p":"IMC","u":"semester","i":"Nov, Feb","loc":["Sydney","Perth","Hobart"],"fees":[{"city":null,"amount":11500}],"d":[10],"off":0},{"l":"master","f":"business","c":"Master of Business Administration","p":"NAPS","u":"semester","i":"Nov, Feb","loc":["Sydney","Melbourne"],"fees":[{"city":null,"amount":8500}],"d":[10],"off":0},{"l":"master","f":"business","c":"Master of Business Administration","p":"Wentworth Institute","u":"semester","i":"Nov, Feb","loc":["Sydney","Canberra"],"fees":[{"city":null,"amount":7500}],"d":[10],"off":0},{"l":"master","f":"business","c":"Master of Business Administration (Digital Transformation)","p":"AIBI","u":"semester","i":"Nov, Feb","loc":["Sydney","Melbourne","Brisbane","Perth"],"fees":[{"city":null,"amount":9450}],"d":[20],"off":0},{"l":"master","f":"research","c":"Master of Business/ ICT Research","p":"MIT","u":"semester","i":"Feb","loc":["Sydney","Melbourne"],"fees":[{"city":null,"amount":11400}],"off":0},{"l":"master","f":"research","c":"Master of Business Research","p":"Excelsia","u":"semester","i":"Feb","loc":["Sydney"],"fees":[{"city":null,"amount":11000}],"off":0},{"l":"master","f":"research","c":"Master of Business Research","p":"CIM","u":"semester","i":"Jul","loc":["Sydney"],"fees":[{"city":null,"amount":10000}],"off":0},{"l":"master","f":"research","c":"Master of Business Research","p":"ECU","u":"semester","i":"Feb","loc":["Perth"],"off":0},{"l":"master","f":"research","c":"Master of Business Research","p":"Notre Dame","u":"semester","i":"Feb","loc":["Perth"],"off":0},{"l":"master","f":"research","c":"Master of Business Research","p":"Curtin University","u":"semester","i":"Feb","loc":["Perth"],"off":0},{"l":"master","f":"research","c":"Master of Business Research","p":"IMC","u":"semester","i":"Jul","loc":["Sydney","Perth","Hobart"],"fees":[{"city":null,"amount":12000}],"off":0},{"l":"master","f":"research","c":"Master of Philosophy (IT)","p":"ACU","u":"semester","i":"Jul","loc":["Sydney"],"off":0},{"l":"master","f":"research","c":"Master of Research Studies","p":"Torrens","u":"semester","i":"Jul, Sep","loc":["Sydney","Melbourne","Brisbane","Adelaide"],"fees":[{"city":null,"amount":13000}],"off":0},{"l":"master","f":"research","c":"Master of Information Science (Research)","p":"UC- Canberra campus","u":"semester","i":"Jul","loc":["Canberra"],"off":0},{"l":"master","f":"research","c":"Master of Educational Research","p":"Excelsia","u":"semester","i":"Jul","loc":["Sydney"],"fees":[{"city":null,"amount":11000}],"off":0},{"l":"master","f":"pkg","c":"GDEC and Master of Teaching PKG","p":"Holmes Institute","u":"semester","i":"Nov, Feb","loc":["Sydney"],"fees":[{"city":null,"amount":13000}],"d":[10,15],"off":0},{"l":"master","f":"pkg","c":"GDEC and Master of Teaching PKG","p":"SCU","u":"semester","i":"Nov, Feb","loc":["Sydney"],"fees":[{"city":null,"amount":13500}],"off":0},{"l":"master","f":"pkg","c":"GDEC and Master of Teaching PKG","p":"Excelsia College","u":"semester","i":"Nov, Feb","loc":["Sydney"],"fees":[{"city":null,"amount":9750}],"off":0},{"l":"master","f":"pkg","c":"GDEC and Master of Teaching PKG","p":"Crown Institute","u":"semester","i":"Nov, Feb","loc":["Canberra"],"fees":[{"city":null,"amount":11250}],"d":[10,15],"off":0},{"l":"graddip","f":"graddip","c":"Graduate Diploma of Early Childhood","p":"Crown Institute","u":"annual","i":"Apr, Jul","loc":["Sydney","Canberra","Online"],"fees":[{"city":null,"amount":22500}],"d":[7],"off":0},{"l":"graddip","f":"graddip","c":"Graduate Diploma of Early Childhood","p":"Alpacruises College","u":"annual","i":"Aug","loc":["Online"],"fees":[{"city":null,"amount":24000}],"off":0},{"l":"graddip","f":"graddip","c":"Graduate Diploma of Early Childhood","p":"CQU","u":"annual","i":"Jun","loc":["Online"],"fees":[{"city":null,"amount":24000}],"off":0},{"l":"graddip","f":"graddip","c":"Graduate Diploma of Early Childhood","p":"SCU","u":"annual","i":"Mar, Jun, Aug, Oct","loc":["Sydney","Gold Coast","Perth","Online"],"fees":[{"city":null,"amount":25000}],"off":0},{"l":"graddip","f":"graddip","c":"Graduate Diploma of Early Childhood","p":"Holmes Institute","u":"annual","i":"Jun","loc":["Sydney","Melbourne"],"fees":[{"city":null,"amount":26000}],"off":0},{"l":"graddip","f":"graddip","c":"Graduate Diploma of Early Childhood","p":"SCEI","u":"semester","i":"Jun","loc":["Melbourne","Perth"],"fees":[{"city":null,"amount":24300}],"off":0},{"l":"graddip","f":"graddip","c":"Graduate Diploma of Early Childhood","p":"LIHE","u":"semester","i":"Aug","loc":["Sydney"],"fees":[{"city":null,"amount":19500}],"off":0},{"l":"graddip","f":"graddip","c":"Graduate Diploma of Early Childhood","p":"Victoria University","u":"semester","i":"Jun","loc":["Sydney","Melbourne","Brisbane"],"fees":[{"city":null,"amount":25000}],"off":0},{"l":"graddip","f":"graddip","c":"Graduate Diploma of Teaching","p":"SCU","u":"semester","i":"Jul, Nov, Mar","loc":["Gold Coast","Perth","Online"],"fees":[{"city":null,"amount":25000}],"off":0},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"UNSW Sydney","u":"annual","i":"Feb, Sep","loc":["Sydney"],"fees":[{"city":null,"amount":56000}],"lo":52000,"hi":56000,"sch":"10% – 15% (Merit-based)","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"Uni of Sydney","u":"annual","i":"Feb, Jul","loc":["Sydney"],"fees":[{"city":null,"amount":54000}],"lo":50000,"hi":54000,"sch":"10% – 20%","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"Monash University","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":53000}],"lo":48000,"hi":53000,"sch":"10% – 50% (Top students up to 100%)","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"UTS Sydney","u":"annual","i":"Feb, Jul","loc":["Sydney"],"fees":[{"city":null,"amount":46000}],"lo":42000,"hi":46000,"sch":"15% – 25%","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"Uni of Adelaide","u":"annual","i":"Feb, Jul","loc":["Adelaide"],"fees":[{"city":null,"amount":49000}],"lo":45000,"hi":49000,"sch":"15% – 30%","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"QUT (Brisbane)","u":"annual","i":"Feb, Jul","loc":["Brisbane"],"fees":[{"city":null,"amount":40000}],"lo":36000,"hi":40000,"sch":"25% (Fixed)","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"Deakin University","u":"annual","i":"Mar, Jul, Nov","loc":["Melbourne","Geelong"],"fees":[{"city":null,"amount":39000}],"lo":35000,"hi":39000,"sch":"20% – 25% (Up to 100% for exceptional)","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"RMIT University","u":"annual","i":"Feb, Jul, Nov","loc":["Melbourne"],"fees":[{"city":null,"amount":42000}],"lo":38000,"hi":42000,"sch":"20% – 25%","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"Curtin (Perth)","u":"annual","i":"Feb, Jul","loc":["Perth"],"fees":[{"city":null,"amount":38000}],"lo":34000,"hi":38000,"sch":"25% (Usually first year)","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"Uni of Tasmania","u":"annual","i":"Feb, Jul","loc":["Hobart"],"fees":[{"city":null,"amount":36000}],"lo":32000,"hi":36000,"sch":"25%","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"La Trobe (Melb)","u":"annual","i":"Feb, Jul, Nov","loc":["Melbourne"],"fees":[{"city":null,"amount":38000}],"lo":35000,"hi":38000,"sch":"20% – 30%","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"Victoria Uni (VU)","u":"annual","i":"Multiple Intakes","loc":["Sydney","Melbourne","Brisbane"],"fees":[{"city":null,"amount":36000}],"lo":32000,"hi":36000,"sch":"20% – 30%","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"Western Sydney","u":"annual","i":"Feb, Jul","loc":["Sydney"],"fees":[{"city":null,"amount":34000}],"lo":31000,"hi":34000,"sch":"20% – 50% (50% for high GPA)","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"CQU (Regional)","u":"annual","i":"Mar, Jul, Nov","loc":[],"lt":"Regional Australia","fees":[{"city":null,"amount":32000}],"lo":29000,"hi":32000,"sch":"20% – 25%","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"Torrens University","u":"annual","i":"Multiple","loc":[],"lt":"Multiple Cities","multi":1,"fees":[{"city":null,"amount":30000}],"lo":26000,"hi":30000,"sch":"20% – 30%","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"Kaplan Business Sch","u":"annual","i":"Mar, Jul, Nov","loc":[],"lt":"Multiple Cities","multi":1,"fees":[{"city":null,"amount":28000}],"lo":24000,"hi":28000,"sch":"10% – 20%","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"Flinders University","u":"annual","i":"Mar, Jul","loc":["Adelaide"],"fees":[{"city":null,"amount":37000}],"lo":33000,"hi":37000,"sch":"20% – 30% (Some up to 50%)","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"Edith Cowan University (ECU)","u":"annual","i":"Feb, Jul","loc":["Perth"],"fees":[{"city":null,"amount":36000}],"lo":32000,"hi":36000,"sch":"20% – 30%","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"Murdoch University","u":"annual","i":"Feb, Jul","loc":["Perth"],"fees":[{"city":null,"amount":34000}],"lo":30000,"hi":34000,"sch":"20%","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"Swinburne University","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":39000}],"lo":35000,"hi":39000,"sch":"20% – 30%","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"Federation University","u":"annual","i":"Feb, Jul, Nov","loc":[],"lt":"Regional Victoria","fees":[{"city":null,"amount":32000}],"lo":28000,"hi":32000,"sch":"20% – 25%","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"Charles Sturt University","u":"annual","i":"Mar, Jul, Nov","loc":[],"lt":"Regional NSW","fees":[{"city":null,"amount":34000}],"lo":30000,"hi":34000,"sch":"20% – 25%","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"University of Canberra","u":"annual","i":"Feb, Jul","loc":["Canberra"],"fees":[{"city":null,"amount":38000}],"lo":34000,"hi":38000,"sch":"10% – 25%","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"Southern Cross University","u":"annual","i":"Feb, Jul, Nov","loc":[],"lt":"Regional NSW, QLD","fees":[{"city":null,"amount":32000}],"lo":28000,"hi":32000,"sch":"20% – 30%","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"Australian Catholic University (ACU)","u":"annual","i":"Feb, Jul","loc":["Sydney","Melbourne","Brisbane"],"fees":[{"city":null,"amount":36000}],"lo":32000,"hi":36000,"sch":"20% – 50%","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"University of Newcastle","u":"annual","i":"Feb, Jul","loc":["Newcastle"],"fees":[{"city":null,"amount":42000}],"lo":38000,"hi":42000,"sch":"10% – 25%","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"James Cook University (JCU)","u":"annual","i":"Feb, Jul","loc":["Cairns","Townsville"],"fees":[{"city":null,"amount":38000}],"lo":34000,"hi":38000,"sch":"20% – 25%","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"University of Southern Queensland (UniSQ)","u":"annual","i":"Feb, Jul, Nov","loc":[],"lt":"Regional QLD","fees":[{"city":null,"amount":33000}],"lo":30000,"hi":33000,"sch":"25%","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"TAFE NSW (Degree Programs)","u":"annual","i":"Multiple","loc":[],"lt":"NSW (Multiple)","multi":1,"fees":[{"city":null,"amount":30000}],"lo":25000,"hi":30000,"sch":"Small awards (not %-based)","off":1},{"l":"bachelor","f":"business","c":"Bachelor of Business Administration","p":"Holmes Institute","u":"annual","i":"Multiple","loc":["Sydney","Melbourne","Brisbane"],"fees":[{"city":null,"amount":26000}],"lo":22000,"hi":26000,"sch":"20% – 30%","off":1},{"l":"bachelor","f":"it","c":"Bachelor of Information Technology","p":"UNSW Sydney","u":"annual","i":"Feb, Sep","loc":["Sydney"],"fees":[{"city":null,"amount":60000}],"approx":1,"sch":"~10% – 15% merit awards","off":1},{"l":"bachelor","f":"it","c":"Bachelor of Information Technology","p":"University of Sydney","u":"annual","i":"Feb, Jul","loc":["Sydney"],"fees":[{"city":null,"amount":58000}],"lo":56000,"hi":58000,"sch":"~10% – 20%","off":1},{"l":"bachelor","f":"it","c":"Bachelor of Information Technology","p":"University of Queensland (UQ)","u":"annual","i":"Feb, Jul","loc":["Brisbane"],"fees":[{"city":null,"amount":58000}],"approx":1,"sch":"~10% – 25%","off":1},{"l":"bachelor","f":"it","c":"Bachelor of Information Technology","p":"Monash University","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":55000}],"lo":52000,"hi":55000,"sch":"~10% – 50% (some top)/cash awards","off":1},{"l":"bachelor","f":"it","c":"Bachelor of Information Technology","p":"University of Adelaide","u":"annual","i":"Feb, Jul","loc":["Adelaide"],"fees":[{"city":null,"amount":52000}],"lo":48000,"hi":52000,"sch":"~15% – 30%","off":1},{"l":"bachelor","f":"it","c":"Bachelor of Information Technology","p":"UTS Sydney","u":"annual","i":"Feb, Jul","loc":["Sydney"],"fees":[{"city":null,"amount":49000}],"approx":1,"sch":"~25% merit/academic awards","off":1},{"l":"bachelor","f":"it","c":"Bachelor of Information Technology","p":"RMIT University","u":"annual","i":"Feb, Jul, Nov","loc":["Melbourne"],"fees":[{"city":null,"amount":48000}],"lo":44000,"hi":48000,"sch":"~20% – 25%","off":1},{"l":"bachelor","f":"it","c":"Bachelor of Information Technology","p":"QUT","u":"annual","i":"Feb, Jul","loc":["Brisbane"],"fees":[{"city":null,"amount":45000}],"lo":42000,"hi":45000,"sch":"~25%","off":1},{"l":"bachelor","f":"it","c":"Bachelor of Information Technology","p":"Deakin University","u":"annual","i":"Mar, Jul, Nov","loc":["Melbourne","Geelong"],"fees":[{"city":null,"amount":44000}],"lo":40000,"hi":44000,"sch":"~20% – 100% (top)","off":1},{"l":"bachelor","f":"it","c":"Bachelor of Information Technology","p":"La Trobe University","u":"annual","i":"Feb, Jul, Nov","loc":["Melbourne"],"fees":[{"city":null,"amount":42000}],"lo":38000,"hi":42000,"sch":"~15% – 25%","off":1},{"l":"bachelor","f":"it","c":"Bachelor of Information Technology","p":"Griffith University","u":"annual","i":"Feb, Jul","loc":["Brisbane","Gold Coast"],"fees":[{"city":null,"amount":36000}],"approx":1,"sch":"~25% (academic excellence)","off":1},{"l":"bachelor","f":"it","c":"Bachelor of Information Technology","p":"Flinders University","u":"annual","i":"Mar, Jul, Nov","loc":["Adelaide"],"fees":[{"city":null,"amount":40000}],"lo":36000,"hi":40000,"sch":"~15% – 50%","off":1},{"l":"bachelor","f":"it","c":"Bachelor of Information Technology","p":"University of Tasmania","u":"annual","i":"Feb, Jul","loc":["Hobart"],"fees":[{"city":null,"amount":38000}],"lo":34000,"hi":38000,"sch":"~25%","off":1},{"l":"bachelor","f":"it","c":"Bachelor of Information Technology","p":"Western Sydney University","u":"annual","i":"Feb, Jul","loc":["Sydney"],"fees":[{"city":null,"amount":38000}],"lo":34000,"hi":38000,"sch":"~20% – 50%","off":1},{"l":"bachelor","f":"it","c":"Bachelor of Information Technology","p":"Edith Cowan University (ECU)","u":"annual","i":"Feb, Jul","loc":["Perth"],"fees":[{"city":null,"amount":38000}],"lo":34000,"hi":38000,"sch":"~20% – 30%","off":1},{"l":"bachelor","f":"it","c":"Bachelor of Information Technology","p":"Charles Sturt University (CSU)","u":"annual","i":"Mar, Jul, Nov","loc":[],"lt":"Regional NSW","fees":[{"city":null,"amount":34000}],"lo":30000,"hi":34000,"sch":"~20% – 25%","off":1},{"l":"bachelor","f":"it","c":"Bachelor of Information Technology","p":"Murdoch University","u":"annual","i":"Feb, Jul","loc":["Perth"],"fees":[{"city":null,"amount":36000}],"lo":32000,"hi":36000,"sch":"~20%","off":1},{"l":"bachelor","f":"it","c":"Bachelor of Information Technology","p":"Federation University","u":"annual","i":"Feb, Jul, Nov","loc":[],"lt":"Regional VIC","fees":[{"city":null,"amount":34000}],"lo":29000,"hi":34000,"sch":"~20% – 25%","off":1},{"l":"bachelor","f":"it","c":"Bachelor of Information Technology","p":"Victoria University (VU)","u":"annual","i":"Multiple","loc":["Sydney","Melbourne","Brisbane"],"fees":[{"city":null,"amount":34000}],"lo":28000,"hi":34000,"sch":"~20% – 30%","off":1},{"l":"bachelor","f":"it","c":"Bachelor of Information Technology","p":"Torrens University","u":"annual","i":"Multiple","loc":[],"lt":"Multiple Cities","multi":1,"fees":[{"city":null,"amount":32000}],"lo":28000,"hi":32000,"sch":"~20% – 30%","off":1},{"l":"bachelor","f":"it","c":"Bachelor of Information Technology","p":"Kaplan Business School","u":"annual","i":"Mar, Jul, Nov","loc":[],"lt":"Multiple Cities","multi":1,"fees":[{"city":null,"amount":30000}],"lo":26000,"hi":30000,"sch":"~10% – 20%","off":1},{"l":"bachelor","f":"it","c":"Bachelor of Information Technology","p":"Holmes Institute","u":"annual","i":"Multiple","loc":["Sydney","Melbourne","Brisbane"],"fees":[{"city":null,"amount":28000}],"lo":24000,"hi":28000,"sch":"~20% – 30%","off":1},{"l":"bachelor","f":"it","c":"Bachelor of Information Technology","p":"VIT (Private)","u":"annual","i":"Feb, Jul, Nov","loc":["Melbourne"],"fees":[{"city":null,"amount":17000}],"approx":1,"sch":"~20% – 40%","off":1},{"l":"bachelor","f":"socialwork","c":"Bachelor of Social Work","p":"University of Queensland (UQ)","u":"annual","i":"Feb, Jul","loc":["Brisbane"],"fees":[{"city":null,"amount":50000}],"lo":45000,"hi":50000,"sch":"~10% – 30% (merit awards)","off":1},{"l":"bachelor","f":"socialwork","c":"Bachelor of Social Work","p":"Deakin University","u":"annual","i":"Mar, Jul, Nov","loc":["Melbourne","Geelong"],"fees":[{"city":null,"amount":40000}],"lo":37000,"hi":40000,"sch":"~20% – 30%","off":1},{"l":"bachelor","f":"socialwork","c":"Bachelor of Social Work","p":"Curtin University","u":"annual","i":"Feb, Jul","loc":["Perth"],"fees":[{"city":null,"amount":40000}],"lo":37000,"hi":40000,"sch":"~25% (merit)","off":1},{"l":"bachelor","f":"socialwork","c":"Bachelor of Social Work","p":"Edith Cowan University (ECU)","u":"annual","i":"Feb, Jul","loc":["Perth"],"fees":[{"city":null,"amount":39500}],"approx":1,"sch":"~20% – 30%","off":1},{"l":"bachelor","f":"socialwork","c":"Bachelor of Social Work","p":"Australian Catholic University (ACU)","u":"annual","i":"Feb, Jul","loc":[],"lt":"Multiple (NSW, VIC, QLD)","multi":1,"fees":[{"city":null,"amount":30000}],"lo":25000,"hi":30000,"sch":"~20% – 40%","off":1},{"l":"bachelor","f":"socialwork","c":"Bachelor of Social Work","p":"Southern Cross University (SCU)","u":"annual","i":"Feb, Jul, Nov","loc":["Gold Coast","Lismore","Coffs Harbour"],"fees":[{"city":null,"amount":35000}],"lo":30000,"hi":35000,"sch":"~15% – 30%","off":1},{"l":"bachelor","f":"socialwork","c":"Bachelor of Social Work","p":"University of Sydney","u":"annual","i":"Feb, Jul","loc":["Sydney"],"fees":[{"city":null,"amount":58000}],"lo":56000,"hi":58000,"sch":"~10% – 25% + social work awards","off":1},{"l":"bachelor","f":"socialwork","c":"Bachelor of Social Work","p":"Monash University","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":55000}],"lo":52000,"hi":55000,"sch":"~10% – 50%","off":1},{"l":"bachelor","f":"socialwork","c":"Bachelor of Social Work","p":"University of Melbourne","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":55000}],"lo":50000,"hi":55000,"sch":"~25% Melbourne Intl UG Scholarship","off":1},{"l":"bachelor","f":"socialwork","c":"Bachelor of Social Work","p":"Western Sydney University","u":"annual","i":"Feb, Jul","loc":["Sydney"],"fees":[{"city":null,"amount":38000}],"lo":34000,"hi":38000,"sch":"~20% – 50%","off":1},{"l":"bachelor","f":"socialwork","c":"Bachelor of Social Work","p":"La Trobe University","u":"annual","i":"Feb, Jul, Nov","loc":["Melbourne"],"fees":[{"city":null,"amount":38000}],"lo":34000,"hi":38000,"sch":"~20% – 25%","off":1},{"l":"bachelor","f":"socialwork","c":"Bachelor of Social Work","p":"Flinders University","u":"annual","i":"Mar, Jul, Nov","loc":["Adelaide"],"fees":[{"city":null,"amount":40000}],"lo":36000,"hi":40000,"sch":"~15% – 30%","off":1},{"l":"bachelor","f":"socialwork","c":"Bachelor of Social Work","p":"University of Newcastle","u":"annual","i":"Feb, Jul","loc":["Newcastle"],"fees":[{"city":null,"amount":38000}],"approx":1,"sch":"~10% – 25%","off":1},{"l":"bachelor","f":"socialwork","c":"Bachelor of Social Work","p":"Queensland University of Technology (QUT)","u":"annual","i":"Feb, Jul","loc":["Brisbane"],"fees":[{"city":null,"amount":45000}],"lo":42000,"hi":45000,"sch":"~25%","off":1},{"l":"bachelor","f":"socialwork","c":"Bachelor of Social Work","p":"Victoria University (VU)","u":"annual","i":"Multiple","loc":["Sydney","Melbourne","Brisbane"],"fees":[{"city":null,"amount":34000}],"lo":28000,"hi":34000,"sch":"~20% – 30%","off":1},{"l":"bachelor","f":"socialwork","c":"Bachelor of Social Work","p":"Charles Sturt University (CSU)","u":"annual","i":"Mar, Jul, Nov","loc":[],"lt":"Regional NSW","fees":[{"city":null,"amount":34000}],"lo":28000,"hi":34000,"sch":"~20% – 25%","off":1},{"l":"bachelor","f":"socialwork","c":"Bachelor of Social Work","p":"Murdoch University","u":"annual","i":"Feb, Jul","loc":["Perth"],"fees":[{"city":null,"amount":36000}],"lo":32000,"hi":36000,"sch":"~20%","off":1},{"l":"bachelor","f":"socialwork","c":"Bachelor of Social Work","p":"Federation University","u":"annual","i":"Feb, Jul, Nov","loc":[],"lt":"Regional VIC","fees":[{"city":null,"amount":34000}],"lo":29000,"hi":34000,"sch":"~20% – 25%","off":1},{"l":"bachelor","f":"socialwork","c":"Bachelor of Social Work","p":"TAFE NSW (Degree Programs)","u":"annual","i":"Multiple","loc":[],"lt":"Various, NSW","multi":1,"fees":[{"city":null,"amount":30000}],"lo":24000,"hi":30000,"sch":"Usually small awards, not %-based","off":1},{"l":"bachelor","f":"socialwork","c":"Bachelor of Social Work","p":"Holmes Institute","u":"annual","i":"Multiple","loc":["Sydney","Melbourne","Brisbane"],"fees":[{"city":null,"amount":28000}],"lo":24000,"hi":28000,"sch":"~20% – 30%","off":1},{"l":"bachelor","f":"socialwork","c":"Bachelor of Social Work","p":"University of Southern Queensland (UniSQ)","u":"annual","i":"Feb, Jul, Nov","loc":["Toowoomba","Online"],"fees":[{"city":null,"amount":35000}],"lo":30000,"hi":35000,"sch":"~25%","off":1},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"Monash University","u":"annual","i":"Feb","loc":["Melbourne"],"fees":[{"city":null,"amount":48000}],"lo":44000,"hi":48000,"sch":"$10,000 Merit Scholarship","off":1},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"University of Sydney","u":"annual","i":"Feb","loc":["Sydney"],"fees":[{"city":null,"amount":49000}],"lo":46000,"hi":49000,"sch":"Vice-Chancellor’s (Up to $40k)","off":1},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"QUT","u":"annual","i":"Feb, Jul","loc":["Brisbane"],"fees":[{"city":null,"amount":43000}],"lo":40000,"hi":43000,"sch":"25% International Merit","off":1},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"UTS Sydney","u":"annual","i":"Feb","loc":["Sydney"],"fees":[{"city":null,"amount":46000}],"lo":43000,"hi":46000,"sch":"15% – 25% Academic Excellence","off":1},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"Deakin University","u":"annual","i":"Feb, Jul","loc":["Melbourne","Geelong"],"fees":[{"city":null,"amount":41000}],"lo":37000,"hi":41000,"sch":"20% – 25% Merit","off":1},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"Griffith University","u":"annual","i":"Feb, Jul","loc":["Brisbane","Gold Coast"],"fees":[{"city":null,"amount":39000}],"lo":36000,"hi":39000,"sch":"20% – 25% Excellence","off":1},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"University of Adelaide","u":"annual","i":"Feb","loc":["Adelaide"],"fees":[{"city":null,"amount":44000}],"lo":41000,"hi":44000,"sch":"15% – 30% Global Citizens","off":1},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"University of South Australia (UniSA)","u":"annual","i":"Feb","loc":["Adelaide"],"fees":[{"city":null,"amount":39000}],"lo":36000,"hi":39000,"sch":"15% Vice-Chancellor’s","off":1},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"Curtin University","u":"annual","i":"Feb, Jul","loc":["Perth"],"fees":[{"city":null,"amount":41000}],"lo":38000,"hi":41000,"sch":"25% Merit; Destination Australia","off":1},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"Edith Cowan University (ECU)","u":"annual","i":"Feb, Jul","loc":["Perth"],"fees":[{"city":null,"amount":38000}],"lo":35000,"hi":38000,"sch":"20% International Scholarship","off":1},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"Western Sydney University","u":"annual","i":"Feb, Jul","loc":["Sydney"],"fees":[{"city":null,"amount":36000}],"lo":33000,"hi":36000,"sch":"$3,000 – $6,000 Multi-year","off":1},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"La Trobe University","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":40000}],"lo":37000,"hi":40000,"sch":"20% – 30% Excellence","off":1},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"Australian Catholic University (ACU)","u":"annual","i":"Feb","loc":[],"lt":"NSW, VIC, QLD","fees":[{"city":null,"amount":34000}],"lo":31000,"hi":34000,"sch":"$5,000 Global Excellence","off":1},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"Charles Sturt University (CSU)","u":"annual","i":"Feb, Jul","loc":[],"lt":"Regional NSW","fees":[{"city":null,"amount":35000}],"lo":32000,"hi":35000,"sch":"15% – 25% Regional","off":1},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"University of Tasmania","u":"annual","i":"Feb, Jul","loc":["Hobart"],"fees":[{"city":null,"amount":36000}],"lo":33000,"hi":36000,"sch":"25% Dean’s Merit","off":1},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"Southern Cross University (SCU)","u":"annual","i":"Feb, Jul","loc":[],"lt":"NSW, QLD (Regional)","fees":[{"city":null,"amount":33000}],"lo":30000,"hi":33000,"sch":"$5,000 – $8,000 Regional","off":1},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"IHM (Specialised Nursing)","u":"annual","i":"Feb, Jul, Nov","loc":[],"lt":"VIC, NSW, WA","fees":[{"city":null,"amount":31000}],"lo":28000,"hi":31000,"sch":"Competitive tuition / bundled pricing","off":1},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"University of Wollongong (UOW)","u":"annual","i":"Feb","loc":["Wollongong"],"fees":[{"city":null,"amount":37000}],"lo":34000,"hi":37000,"sch":"20% – 30% Merit","off":1},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"University of Canberra","u":"annual","i":"Feb","loc":["Canberra"],"fees":[{"city":null,"amount":36000}],"lo":33000,"hi":36000,"sch":"10% – 25% International Merit","off":1},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"Torrens University","u":"annual","i":"Feb, Jul","loc":[],"lt":"Multiple Cities","multi":1,"fees":[{"city":null,"amount":34000}],"lo":30000,"hi":34000,"sch":"Up to 30% Scholarships","off":1},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"Victoria University (VU)","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":35000}],"lo":32000,"hi":35000,"sch":"20% – 30% Global Diversity","off":1},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"Federation University","u":"annual","i":"Feb, Jul","loc":[],"lt":"Regional VIC","fees":[{"city":null,"amount":33000}],"lo":30000,"hi":33000,"sch":"20% – 25% Regional","off":1},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"Murdoch University","u":"annual","i":"Feb, Jul","loc":["Perth"],"fees":[{"city":null,"amount":36000}],"lo":33000,"hi":36000,"sch":"20% International Welcome","off":1},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"University of Newcastle","u":"annual","i":"Feb","loc":["Newcastle"],"fees":[{"city":null,"amount":41000}],"lo":38000,"hi":41000,"sch":"10% – 25% Merit","off":1},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"James Cook University (JCU)","u":"annual","i":"Feb, Jul","loc":["Cairns","Townsville"],"fees":[{"city":null,"amount":37000}],"lo":34000,"hi":37000,"sch":"20% – 25% Merit","off":1},{"l":"bachelor","f":"nursing","c":"Bachelor of Nursing","p":"University of Southern Queensland (UniSQ)","u":"annual","i":"Feb, Jul, Nov","loc":[],"lt":"QLD (Regional)","fees":[{"city":null,"amount":34000}],"lo":30000,"hi":34000,"sch":"25% International","off":1},{"l":"bachelor","f":"earlychild","c":"Bachelor of Early Childhood Education","p":"Monash University","u":"annual","i":"Feb","loc":["Melbourne"],"fees":[{"city":null,"amount":44000}],"lo":40000,"hi":44000,"sch":"10% – 50% (Merit / Leadership)","n":"IELTS 7.0 (L/S 7.5, R/W 7.0)","off":1},{"l":"bachelor","f":"earlychild","c":"Bachelor of Early Childhood Education","p":"Deakin University","u":"annual","i":"Feb, Jul","loc":["Melbourne","Geelong"],"fees":[{"city":null,"amount":38000}],"lo":34000,"hi":38000,"sch":"20% – 25% Merit; some 50% awards","n":"IELTS 7.0 (L/S 7.5, R/W 7.0)","off":1},{"l":"bachelor","f":"earlychild","c":"Bachelor of Early Childhood Education","p":"Australian Catholic University (ACU)","u":"annual","i":"Feb, Jul","loc":["Sydney","Melbourne","Brisbane"],"fees":[{"city":null,"amount":30000}],"lo":27000,"hi":30000,"sch":"20% – 40% Global Excellence","n":"IELTS 6.5 (all bands 6.5)","off":1},{"l":"bachelor","f":"earlychild","c":"Bachelor of Early Childhood Education","p":"Swinburne University","u":"annual","i":"Mar, Aug","loc":["Melbourne"],"fees":[{"city":null,"amount":35000}],"lo":31000,"hi":35000,"sch":"20% – 30% International Excellence","n":"IELTS 6.5 (no band \u003c 6.0)","off":1},{"l":"bachelor","f":"earlychild","c":"Bachelor of Early Childhood Education","p":"University of Canberra","u":"annual","i":"Feb, Aug","loc":["Canberra"],"fees":[{"city":null,"amount":33000}],"lo":30000,"hi":33000,"sch":"10% – 25% International Merit","n":"IELTS 7.5 (L/S 8.0, R/W 7.0)","off":1},{"l":"bachelor","f":"earlychild","c":"Bachelor of Early Childhood Education","p":"Western Sydney University","u":"annual","i":"Feb, Jul","loc":["Sydney"],"fees":[{"city":null,"amount":32000}],"lo":29000,"hi":32000,"sch":"20% – 50% (Academic Excellence)","n":"IELTS 7.5 (L/S 8.0, R/W 7.0)","off":1},{"l":"bachelor","f":"earlychild","c":"Bachelor of Early Childhood Education","p":"University of Tasmania","u":"annual","i":"Feb, Jul","loc":["Hobart"],"fees":[{"city":null,"amount":35000}],"lo":32000,"hi":35000,"sch":"25% Dean’s Merit","n":"IELTS 7.5 (L/S 8.0, R/W 7.0)","off":1},{"l":"bachelor","f":"earlychild","c":"Bachelor of Early Childhood Education","p":"Southern Cross University","u":"annual","i":"Feb, Jul, Nov","loc":["Gold Coast","Lismore","Coffs Harbour"],"fees":[{"city":null,"amount":31000}],"lo":28000,"hi":31000,"sch":"15% – 30% (Regional Awards)","n":"IELTS 6.5 (all bands 6.5)","off":1},{"l":"bachelor","f":"earlychild","c":"Bachelor of Early Childhood Education","p":"Charles Sturt University","u":"annual","i":"Feb, Jul","loc":[],"lt":"Regional NSW","fees":[{"city":null,"amount":33000}],"lo":30000,"hi":33000,"sch":"15% – 25% Regional Scholarship","n":"IELTS 7.5 (L/S 8.0, R/W 7.0)","off":1},{"l":"bachelor","f":"earlychild","c":"Bachelor of Early Childhood Education","p":"TAFE NSW (Degree Programs)","u":"annual","i":"Feb, Jul","loc":["Sydney"],"fees":[{"city":null,"amount":18000}],"lo":15000,"hi":18000,"sch":"Institutional awards (varies; not strictly %)","n":"IELTS 6.5 (no band \u003c 6.0)","off":1},{"l":"bachelor","f":"earlychild","c":"Bachelor of Early Childhood Education","p":"Federation University","u":"annual","i":"Feb, Jul","loc":[],"lt":"Regional VIC","fees":[{"city":null,"amount":32000}],"lo":28000,"hi":32000,"sch":"20% – 25% Intl. Scholarships","n":"IELTS 7.5 (L/S 8.0, R/W 7.0)","off":1},{"l":"bachelor","f":"earlychild","c":"Bachelor of Early Childhood Education","p":"Victoria University (VU)","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":33000}],"lo":29000,"hi":33000,"sch":"20% – 30% Intl. Scholarships","n":"IELTS 7.0 (no band \u003c 6.5)","off":1},{"l":"bachelor","f":"earlychild","c":"Bachelor of Early Childhood Education","p":"La Trobe University","u":"annual","i":"Feb, Jul","loc":["Melbourne","Bendigo"],"fees":[{"city":null,"amount":37000}],"lo":33000,"hi":37000,"sch":"20% – 30% Intl. Scholarships","n":"IELTS 7.0 (L/S 7.5, R/W 7.0)","off":1},{"l":"bachelor","f":"earlychild","c":"Bachelor of Early Childhood Education","p":"University of South Australia (UniSA)","u":"annual","i":"Feb, Jul","loc":["Adelaide"],"fees":[{"city":null,"amount":36000}],"lo":32000,"hi":36000,"sch":"15% – 30% Merit Scholarship","n":"IELTS 7.0 (L/S 7.5, R/W 7.0)","off":1},{"l":"bachelor","f":"earlychild","c":"Bachelor of Early Childhood Education","p":"Flinders University","u":"annual","i":"Feb, Jul","loc":["Adelaide"],"fees":[{"city":null,"amount":37000}],"lo":33000,"hi":37000,"sch":"15% – 50% Intl Merit Awards","n":"IELTS 7.5 (L/S 8.0, R/W 7.0)","off":1},{"l":"bachelor","f":"earlychild","c":"Bachelor of Early Childhood Education","p":"Edith Cowan University (ECU)","u":"annual","i":"Feb, Jul","loc":["Perth"],"fees":[{"city":null,"amount":35000}],"lo":31000,"hi":35000,"sch":"20% – 30% Intl Scholarship","n":"IELTS 7.0 (L/S 7.5, R/W 7.0)","off":1},{"l":"bachelor","f":"earlychild","c":"Bachelor of Early Childhood Education","p":"Murdoch University","u":"annual","i":"Feb, Jul","loc":["Perth"],"fees":[{"city":null,"amount":34000}],"lo":30000,"hi":34000,"sch":"~20% Intl Welcome Scholarship","n":"IELTS 7.0 (no band \u003c 6.5)","off":1},{"l":"bachelor","f":"earlychild","c":"Bachelor of Early Childhood Education","p":"University of Wollongong (UOW)","u":"annual","i":"Feb, Jul","loc":["Wollongong"],"fees":[{"city":null,"amount":38000}],"lo":34000,"hi":38000,"sch":"20% – 30% Intl Scholarships","n":"IELTS 7.0 (L/S 7.5, R/W 7.0)","off":1},{"l":"bachelor","f":"earlychild","c":"Bachelor of Early Childhood Education","p":"University of Newcastle","u":"annual","i":"Feb, Jul","loc":["Newcastle"],"fees":[{"city":null,"amount":39000}],"lo":35000,"hi":39000,"sch":"10% – 25% Intl Merit","n":"IELTS 7.5 (L/S 8.0, R/W 7.0)","off":1},{"l":"bachelor","f":"earlychild","c":"Bachelor of Early Childhood Education","p":"University of Southern Queensland (UniSQ)","u":"annual","i":"Feb, Jul, Nov","loc":["Toowoomba","Online"],"fees":[{"city":null,"amount":32000}],"lo":28000,"hi":32000,"sch":"~25% Intl Tuition Reduction","n":"IELTS 6.5 (all bands 6.0–6.5)","off":1},{"l":"bachelor","f":"community","c":"Bachelor of Community Service","p":"Edith Cowan (ECU)","u":"annual","i":"Feb, Jul","loc":["Perth"],"fees":[{"city":null,"amount":39050}],"approx":1,"sch":"20% International Scholarship","off":1},{"l":"bachelor","f":"community","c":"Bachelor of Community Service","p":"Griffith University","u":"annual","i":"Mar, Jul, Nov","loc":["Brisbane","Gold Coast"],"fees":[{"city":null,"amount":23000}],"approx":1,"sch":"20% – 25% Academic Excellence","off":1},{"l":"bachelor","f":"community","c":"Bachelor of Community Service","p":"Stott’s College","u":"annual","i":"Feb, Jul, Nov","loc":["Sydney","Melbourne","Perth"],"fees":[{"city":null,"amount":18800}],"approx":1,"sch":"Regional bursaries available","off":1},{"l":"bachelor","f":"community","c":"Bachelor of Community Service","p":"Stanley College","u":"annual","i":"Mar, Aug","loc":["Perth","Adelaide"],"fees":[{"city":null,"amount":17800}],"approx":1,"sch":"Promotional pricing for 2026","off":1},{"l":"bachelor","f":"community","c":"Bachelor of Community Service","p":"Ikon Institute","u":"annual","i":"Feb, May, Sep","loc":["Sydney","Melbourne","Brisbane","Adelaide"],"fees":[{"city":null,"amount":24000}],"approx":1,"sch":"Early bird / Nationality-based","off":1},{"l":"bachelor","f":"community","c":"Bachelor of Community Service","p":"Box Hill Institute","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":21368}],"approx":1,"sch":"Institutional merit grants","off":1},{"l":"bachelor","f":"community","c":"Bachelor of Community Service","p":"Acknowledge Education","u":"annual","i":"Mar, Jul, Nov","loc":["Sydney","Melbourne"],"fees":[{"city":null,"amount":19800}],"approx":1,"sch":"Up to 15% – 20% discount","off":1},{"l":"bachelor","f":"community","c":"Bachelor of Community Service","p":"Laurus Higher Ed.","u":"annual","i":"Mar, Jun, Sep","loc":["Melbourne"],"fees":[{"city":null,"amount":20000}],"approx":1,"sch":"Contact for 2026 promo list","off":1},{"l":"bachelor","f":"community","c":"Bachelor of Community Service","p":"Torrens University","u":"annual","i":"Feb, Jun, Sep","loc":[],"lt":"Multiple Cities","multi":1,"fees":[{"city":null,"amount":28000}],"approx":1,"sch":"Up to 30% Health Scholarship","off":1},{"l":"bachelor","f":"community","c":"Bachelor of Community Service","p":"Charles Sturt University","u":"annual","i":"Mar, Jul, Nov","loc":["Online"],"fees":[{"city":null,"amount":32000}],"approx":1,"sch":"15% – 25% Regional Scholarship","off":1},{"l":"bachelor","f":"community","c":"Bachelor of Community Service","p":"Federation University","u":"annual","i":"Mar, Jul","loc":[],"lt":"Regional VIC","fees":[{"city":null,"amount":29000}],"approx":1,"sch":"20% – 30% Global Excellence","off":1},{"l":"bachelor","f":"community","c":"Bachelor of Community Service","p":"TAFE NSW (Degree)","u":"annual","i":"Feb, Jul","loc":["Sydney"],"fees":[{"city":null,"amount":18000}],"lo":15000,"hi":18000,"sch":"Institutional awards","off":1},{"l":"bachelor","f":"community","c":"Bachelor of Community Service","p":"Holmes Institute","u":"annual","i":"Multiple","loc":["Sydney","Melbourne","Brisbane"],"fees":[{"city":null,"amount":28000}],"lo":24000,"hi":28000,"sch":"20% – 30% merit scholarship","off":1},{"l":"bachelor","f":"community","c":"Bachelor of Community Service","p":"Victoria University (VU)","u":"annual","i":"Multiple","loc":["Sydney","Melbourne","Brisbane"],"fees":[{"city":null,"amount":34000}],"lo":28000,"hi":34000,"sch":"20% – 30% Intl Scholarship","off":1},{"l":"bachelor","f":"community","c":"Bachelor of Community Service","p":"Western Sydney Univ.","u":"annual","i":"Feb, Jul","loc":["Sydney"],"fees":[{"city":null,"amount":36000}],"lo":33000,"hi":36000,"sch":"20% – 50% Academic Excellence","off":1},{"l":"bachelor","f":"community","c":"Bachelor of Community Service","p":"La Trobe University","u":"annual","i":"Feb, Jul","loc":["Melbourne","Bendigo"],"fees":[{"city":null,"amount":37000}],"lo":33000,"hi":37000,"sch":"20% – 30% Intl Scholarships","off":1},{"l":"bachelor","f":"community","c":"Bachelor of Community Service","p":"University of Canberra","u":"annual","i":"Feb, Aug","loc":["Canberra"],"fees":[{"city":null,"amount":33000}],"lo":30000,"hi":33000,"sch":"10% – 25% Intl Merit","off":1},{"l":"bachelor","f":"community","c":"Bachelor of Community Service","p":"Southern Cross University","u":"annual","i":"Feb, Jul, Nov","loc":["Gold Coast","Lismore","Coffs Harbour"],"fees":[{"city":null,"amount":33000}],"lo":30000,"hi":33000,"sch":"$5k – $8k Regional Awards","off":1},{"l":"bachelor","f":"community","c":"Bachelor of Community Service","p":"Charles Darwin University (CDU)","u":"annual","i":"Feb, Jul","loc":["Darwin"],"fees":[{"city":null,"amount":30000}],"lo":26000,"hi":30000,"sch":"15% – 25% Merit Scholarships","off":1},{"l":"bachelor","f":"community","c":"Bachelor of Community Service","p":"Curtin University","u":"annual","i":"Feb, Jul","loc":["Perth"],"fees":[{"city":null,"amount":41000}],"lo":38000,"hi":41000,"sch":"25% Merit; Destination Australia","off":1},{"l":"bachelor","f":"community","c":"Bachelor of Community Service","p":"Edith Cowan University (ECU)","u":"annual","i":"Feb, Jul","loc":["Perth"],"fees":[{"city":null,"amount":39050}],"approx":1,"sch":"20% Intl Scholarship","off":1},{"l":"bachelor","f":"community","c":"Bachelor of Community Service","p":"Murdoch University","u":"annual","i":"Feb, Jul","loc":["Perth"],"fees":[{"city":null,"amount":36000}],"lo":32000,"hi":36000,"sch":"~20% Intl Welcome","off":1},{"l":"bachelor","f":"community","c":"Bachelor of Community Service","p":"UOW College / UOW","u":"annual","i":"Feb, Jul","loc":["Wollongong"],"fees":[{"city":null,"amount":34000}],"lo":30000,"hi":34000,"sch":"20% – 30% Intl Scholarship","off":1},{"l":"bachelor","f":"community","c":"Bachelor of Community Service","p":"University of Newcastle","u":"annual","i":"Feb, Jul","loc":["Newcastle"],"fees":[{"city":null,"amount":39000}],"lo":35000,"hi":39000,"sch":"10% – 25% Merit","off":1},{"l":"bachelor","f":"community","c":"Bachelor of Community Service","p":"University of Southern Queensland (UniSQ)","u":"annual","i":"Feb, Jul, Nov","loc":["Toowoomba","Online"],"fees":[{"city":null,"amount":32000}],"lo":28000,"hi":32000,"sch":"~25% Intl","off":1},{"l":"bachelor","f":"community","c":"Bachelor of Community Service","p":"Kangan Institute / Bendigo TAFE (via pathway)","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":19000}],"lo":15000,"hi":19000,"sch":"Some merit awards","off":1},{"l":"bachelor","f":"community","c":"Bachelor of Community Service","p":"Victoria University Polytechnic / VU College","u":"annual","i":"Multiple","loc":["Melbourne"],"fees":[{"city":null,"amount":22000}],"lo":18000,"hi":22000,"sch":"Institution based awards","off":1},{"l":"bachelor","f":"hospitality","c":"Bachelor of Hospitality / Hotel Management","p":"UQ (Uni of Queensland)","u":"annual","i":"Feb, Jul","loc":["Brisbane"],"fees":[{"city":null,"amount":49000}],"lo":45000,"hi":49000,"sch":"Global Leaders (approx. $5k–$10k)","off":1},{"l":"bachelor","f":"hospitality","c":"Bachelor of Hospitality / Hotel Management","p":"University of South Australia","u":"annual","i":"Feb, Jul","loc":["Adelaide"],"fees":[{"city":null,"amount":36100}],"approx":1,"sch":"15% – 25% Excellence","off":1},{"l":"bachelor","f":"hospitality","c":"Bachelor of Hospitality / Hotel Management","p":"Griffith University","u":"annual","i":"Mar, Jul, Nov","loc":["Brisbane","Gold Coast"],"fees":[{"city":null,"amount":36000}],"approx":1,"sch":"20% – 25% Excellence Award","off":1},{"l":"bachelor","f":"hospitality","c":"Bachelor of Hospitality / Hotel Management","p":"James Cook University (JCU)","u":"annual","i":"Jan, May, Sep","loc":["Brisbane","Cairns"],"fees":[{"city":null,"amount":32960}],"approx":1,"sch":"High Achiever (~$3,500)","off":1},{"l":"bachelor","f":"hospitality","c":"Bachelor of Hospitality / Hotel Management","p":"BMIHMS (Torrens)","u":"annual","i":"Feb, Apr, Jul, Sep","loc":["Sydney"],"fees":[{"city":null,"amount":32000}],"approx":1,"sch":"Up to 50% Three Pillars Hospitality Scholarship","off":1},{"l":"bachelor","f":"hospitality","c":"Bachelor of Hospitality / Hotel Management","p":"The Hotel School (SCU)","u":"annual","i":"Mar, Jun, Oct","loc":["Sydney","Melbourne","Brisbane","Perth"],"fees":[{"city":null,"amount":28000}],"approx":1,"sch":"15% – 25% Merit Scholarship","off":1},{"l":"bachelor","f":"hospitality","c":"Bachelor of Hospitality / Hotel Management","p":"Victoria University","u":"annual","i":"Feb, Apr, Jul, Sep","loc":["Sydney","Melbourne"],"fees":[{"city":null,"amount":36800}],"approx":1,"sch":"VU Global — Up to 30% off","off":1},{"l":"bachelor","f":"hospitality","c":"Bachelor of Hospitality / Hotel Management","p":"William Angliss Institute","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":20640}],"approx":1,"sch":"Merit & Equity Awards","off":1},{"l":"bachelor","f":"hospitality","c":"Bachelor of Hospitality / Hotel Management","p":"Box Hill Institute","u":"annual","i":"Feb, Jul, Oct","loc":["Melbourne"],"fees":[{"city":null,"amount":20936}],"approx":1,"sch":"Institutional Merit Grants","off":1},{"l":"bachelor","f":"hospitality","c":"Bachelor of Hospitality / Hotel Management","p":"ICMS","u":"annual","i":"Feb, May, Aug","loc":["Sydney"],"fees":[{"city":null,"amount":31000}],"approx":1,"sch":"Up to $10,000 Professional Scholarships","off":1},{"l":"bachelor","f":"hospitality","c":"Bachelor of Hospitality / Hotel Management","p":"Le Cordon Bleu Australia","u":"annual","i":"Jan, May, Aug","loc":["Sydney","Melbourne","Adelaide"],"fees":[{"city":null,"amount":68000}],"approx":1,"sch":"Industry Partner Scholarships (varies)","off":1},{"l":"bachelor","f":"hospitality","c":"Bachelor of Hospitality / Hotel Management","p":"Kaplan Business School","u":"annual","i":"Mar, Jul, Nov","loc":[],"lt":"Multiple cities","multi":1,"fees":[{"city":null,"amount":23000}],"approx":1,"sch":"10% – 20% Regional","off":1},{"l":"bachelor","f":"hospitality","c":"Bachelor of Hospitality / Hotel Management","p":"Federation University","u":"annual","i":"Feb, Jul","loc":[],"lt":"Regional Victoria","fees":[{"city":null,"amount":30500}],"approx":1,"sch":"20% – 25% Global Excellence","off":1},{"l":"bachelor","f":"hospitality","c":"Bachelor of Hospitality / Hotel Management","p":"Blue Mountains Int’l Hotel Management School (BMIHMS)","u":"annual","i":"Feb, Jul","loc":["Sydney"],"fees":[{"city":null,"amount":35000}],"lo":30000,"hi":35000,"sch":"Three Pillars 10%–50%","off":1},{"l":"bachelor","f":"hospitality","c":"Bachelor of Hospitality / Hotel Management","p":"Southern Cross University (SCU)","u":"annual","i":"Feb, Jul, Nov","loc":["Gold Coast","Lismore","Coffs Harbour"],"fees":[{"city":null,"amount":32000}],"lo":28000,"hi":32000,"sch":"15% – 30% Regional / Merit","off":1},{"l":"bachelor","f":"hospitality","c":"Bachelor of Hospitality / Hotel Management","p":"TAFE NSW / Hospitality","u":"annual","i":"Feb, Jul","loc":[],"lt":"NSW (various)","multi":1,"fees":[{"city":null,"amount":18000}],"lo":12000,"hi":18000,"sch":"Institutional awards","off":1},{"l":"bachelor","f":"hospitality","c":"Bachelor of Hospitality / Hotel Management","p":"Other regional providers","u":"annual","i":"Multiple","loc":[],"lt":"Various","multi":1,"fees":[{"city":null,"amount":30000}],"lo":20000,"hi":30000,"sch":"Merit / Early bird / Location–based discounts","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"University of Melbourne","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":126000}],"lo":85000,"hi":126000,"sch":"up to ~25%","n":"Melbourne Business School – MBA (prestigious, full‑time/part‑time)","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"Monash University","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":61000}],"approx":1,"sch":"– up to ~$16,000+","n":"Monash Business School – MBA / Executive MBA","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"Deakin University","u":"annual","i":"Feb, Jul, Nov","loc":["Melbourne","Geelong"],"fees":[{"city":null,"amount":49800}],"approx":1,"sch":"50–100% possible","n":"Deakin Business School – MBA","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"La Trobe University","u":"annual","i":"Feb, Jul, Nov","loc":["Melbourne"],"fees":[{"city":null,"amount":53250}],"approx":1,"sch":"up to ~30% off tuition","n":"La Trobe Business School – MBA","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"RMIT University","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":50400}],"approx":1,"sch":"~50% tuition (merit)","n":"RMIT Business","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"University of Sydney Business School","u":"annual","i":"Feb, Jul","loc":["Sydney"],"fees":[{"city":null,"amount":60000}],"approx":1,"sch":"(varies, often $10k–40k)","n":"MBA / EMBA","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"University of New South Wales (UNSW Sydney)","u":"annual","i":"Feb, Jul","loc":["Sydney"],"fees":[{"city":null,"amount":81600}],"approx":1,"sch":"15– up to 75%","n":"AGSM – MBA & Executive MBA","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"Macquarie University","u":"annual","i":"Feb, Jul","loc":["Sydney"],"fees":[{"city":null,"amount":80000}],"approx":1,"sch":"Scholarships vary (merit/leadership awards)","n":"Macquarie Business School – MBA / GMBA","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"University of Technology Sydney (UTS)","u":"annual","i":"Feb, Jul","loc":["Sydney"],"fees":[{"city":null,"amount":59808}],"approx":1,"sch":"UTS Merit Scholarships (vary)","n":"MBA","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"University of Wollongong","u":"annual","i":"Feb, Jul","loc":["Wollongong"],"fees":[{"city":null,"amount":47160}],"approx":1,"sch":"5-15%","n":"Sydney Business School – MBA","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"University of Queensland","u":"annual","i":"Feb, Jul","loc":["Brisbane"],"fees":[{"city":null,"amount":57120}],"approx":1,"sch":"MBA Scholarship – ~up to 25% tuition waiver","n":"UQ Business School – MBA","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"Griffith University","u":"annual","i":"Feb, Jul","loc":["Brisbane","Gold Coast"],"fees":[{"city":null,"amount":51000}],"approx":1,"sch":"Remarkable Scholarship – ~50% tuition","n":"MBA","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"James Cook University (JCU)","u":"annual","i":"Feb, Jul","loc":["Cairns","Townsville"],"fees":[{"city":null,"amount":45000}],"lo":35000,"hi":45000,"sch":"Merit & Excellence scholarships (varies)","n":"MBA (often accepts candidates without work experience)","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"University of Adelaide Business School","u":"annual","i":"Feb, Jul","loc":["Adelaide"],"fees":[{"city":null,"amount":57000}],"approx":1,"sch":"Adelaide MBA awards (varies, some partial)","n":"MBA","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"University of South Australia (UniSA) Business School","u":"annual","i":"Feb, Jul, Oct, Nov","loc":["Adelaide"],"fees":[{"city":null,"amount":45000}],"approx":1,"sch":"Women in MBA (WiMBA) – ~50%","n":"MBA","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"Australian Institute of Business (AIB)","u":"annual","i":"Feb, Jul","loc":["Adelaide"],"fees":[{"city":null,"amount":26000}],"approx":1,"sch":"AIB awards/discounts – varies by intake","n":"MBA (private provider, accredited)","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"University of Canberra","u":"annual","i":"Feb, Jul","loc":["Canberra"],"fees":[{"city":null,"amount":29550}],"approx":1,"sch":"Merit & international awards (varies)","n":"MBA","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"Australian National University (ANU)","u":"annual","i":"Feb, Jul","loc":["Canberra"],"fees":[{"city":null,"amount":46152}],"approx":1,"sch":"– up to ~50%","n":"MBA","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"University of Western Australia (UWA) Business School","u":"annual","i":"Feb, Jul","loc":["Perth"],"fees":[{"city":null,"amount":71000}],"approx":1,"sch":"Merit & faculty scholarships (varies)","n":"MBA","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"Curtin University","u":"annual","i":"Feb, Jul","loc":["Perth"],"fees":[{"city":null,"amount":53400}],"approx":1,"sch":"International Merit – up to AUD 15,000+","n":"MBA","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"Charles Darwin University (CDU)","u":"annual","i":"Feb, Jul","loc":["Darwin"],"fees":[{"city":null,"amount":45000}],"lo":35000,"hi":45000,"sch":"CDU Global Merit – ~30% fee waiver possible","n":"MBA","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"Southern Cross University","u":"annual","i":"Feb, Jul","loc":["Gold Coast","Lismore","Online"],"fees":[{"city":null,"amount":39200}],"approx":1,"sch":"Scholarships vary (merit-based)","n":"MBA","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"Bond University","u":"annual","i":"Jan, Feb, Sep, Nov","loc":["Gold Coast"],"fees":[{"city":null,"amount":54246}],"approx":1,"sch":"Excellence & leadership awards (varies)","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"Murdoch University","u":"annual","i":"Jan, May, Aug","loc":["Perth"],"fees":[{"city":null,"amount":35640}],"approx":1,"sch":"Merit scholarships available","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"Adelaide University","u":"annual","i":"Jan, May, Sep","loc":["Adelaide"],"fees":[{"city":null,"amount":57000}],"approx":1,"sch":"International Scholarship (up to ~25%).","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"Flinders University","u":"annual","i":"Mar, Jul, Oct","loc":["Adelaide"],"fees":[{"city":null,"amount":39000}],"lo":31000,"hi":39000,"sch":"20% Kickstart Scholarship","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"University of Tasmania (UTAS)","u":"annual","i":"Feb, Jul","loc":[],"lt":"tasmania","fees":[{"city":null,"amount":45000}],"lo":35000,"hi":45000,"sch":"~15% tuition reduction","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"Charles Darwin University (CDU):","u":"annual","i":"Semester 1  & Semester 2","loc":["Darwin"],"fees":[{"city":null,"amount":40000}],"lo":30000,"hi":40000,"sch":"~50% tuition reduction for international students","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"Australian Institute of Business (AIB)","u":"annual","i":"Feb, Jul","loc":["Hobart"],"fees":[{"city":null,"amount":26000}],"approx":1,"sch":"5-15%","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"Kaplan Business School","u":"annual","i":"Mar, May, Jul, Sep, Nov","loc":["Sydney","Melbourne"],"fees":[{"city":null,"amount":58920}],"approx":1,"sch":"not fixed","off":1},{"l":"master","f":"business","c":"Master of Business Administration","p":"University of Notre Dame","u":"annual","i":"Jan, Apr, Jul, Oct","loc":["Sydney","Fremantle"],"fees":[{"city":null,"amount":39330}],"lo":33130,"hi":39330,"sch":"~20% tuition fee reduction","off":1},{"l":"master","f":"socialwork","c":"Master of Social Work","p":"University of Melbourne","u":"annual","i":"Feb","loc":["Melbourne"],"fees":[{"city":null,"amount":46000}],"lo":44000,"hi":46000,"sch":"25%","n":"Master of Social Work","off":1},{"l":"master","f":"socialwork","c":"Master of Social Work","p":"Monash University","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":34000}],"approx":1,"sch":"5-15%","n":"Master of Social Work","off":1},{"l":"master","f":"socialwork","c":"Master of Social Work","p":"University of Western Australia","u":"annual","i":"Feb, Jul","loc":["Perth"],"fees":[{"city":null,"amount":39300}],"approx":1,"sch":"upto 30%","n":"Master of Social Work","off":1},{"l":"master","f":"socialwork","c":"Master of Social Work","p":"Edith Cowan University","u":"annual","i":"Feb, Jul","loc":["Perth","Joondalup"],"fees":[{"city":null,"amount":39000}],"approx":1,"sch":"15%","n":"MSW (Qualifying)","off":1},{"l":"master","f":"socialwork","c":"Master of Social Work","p":"Flinders University","u":"annual","i":"Mar, Jul","loc":["Adelaide"],"fees":[{"city":null,"amount":41000}],"approx":1,"sch":"10-20%","n":"Master of Social Work (Graduate Entry)","off":1},{"l":"master","f":"socialwork","c":"Master of Social Work","p":"Deakin University","u":"annual","i":"Mar, Jul","loc":["Melbourne","Geelong"],"fees":[{"city":null,"amount":27200}],"approx":1,"sch":"15-25%","n":"Master of Social Work","off":1},{"l":"master","f":"socialwork","c":"Master of Social Work","p":"University of Wollongong","u":"annual","i":"Feb, Jul","loc":["Wollongong"],"fees":[{"city":null,"amount":19000}],"approx":1,"sch":"10-30%","n":"MSW (Qualifying)","off":1},{"l":"master","f":"socialwork","c":"Master of Social Work","p":"University of Queensland","u":"annual","i":"Feb, Jul","loc":["Brisbane"],"fees":[{"city":null,"amount":40000}],"lo":30000,"hi":40000,"sch":"10-15%","n":"MSW (Qualifying)","off":1},{"l":"master","f":"socialwork","c":"Master of Social Work","p":"James Cook University","u":"annual","i":"Feb, Jul","loc":["Cairns","Townsville"],"fees":[{"city":null,"amount":35000}],"lo":30000,"hi":35000,"sch":"uoto 20-25%","n":"Master of Social Work","off":1},{"l":"master","f":"socialwork","c":"Master of Social Work","p":"University of New England","u":"annual","i":"Feb, Jul","loc":["Armidale"],"fees":[{"city":null,"amount":32000}],"approx":1,"sch":"(e.g., up to 20% tuition reduction)","n":"Master of Social Work (Qualifying)","off":1},{"l":"master","f":"socialwork","c":"Master of Social Work","p":"Australian College of Applied Professions (ACAP)","u":"annual","i":"Feb, May, Sep","loc":["Sydney","Melbourne","Brisbane","Perth","Adelaide"],"multi":1,"fees":[{"city":null,"amount":40000}],"lo":30000,"hi":40000,"sch":"20%","off":1},{"l":"master","f":"socialwork","c":"Master of Social Work","p":"Southern Cross University","u":"annual","i":"Feb, Jul, Nov","loc":["Gold Coast","Lismore"],"fees":[{"city":null,"amount":30000}],"approx":1,"sch":"5-25%","n":"MSW","off":1},{"l":"master","f":"socialwork","c":"Master of Social Work","p":"Western Sydney University","u":"annual","i":"Feb, Jul","loc":["Sydney"],"fees":[{"city":null,"amount":40000}],"lo":30000,"hi":40000,"sch":"10%","n":"Master of Social Work","off":1},{"l":"master","f":"socialwork","c":"Master of Social Work","p":"University of South Australia","u":"annual","i":"Feb, Jul","loc":["Adelaide"],"fees":[{"city":null,"amount":35000}],"lo":30000,"hi":35000,"sch":"10-30%","n":"MSW","off":1},{"l":"master","f":"socialwork","c":"Master of Social Work","p":"Curtin University","u":"annual","i":"Feb, Jul","loc":["Perth"],"fees":[{"city":null,"amount":41000}],"approx":1,"sch":"10-15%","n":"Master of Social Work (Qualifying)","off":1},{"l":"master","f":"socialwork","c":"Master of Social Work","p":"University of Sydney","u":"annual","i":"Feb","loc":["Sydney"],"fees":[{"city":null,"amount":50000}],"lo":44000,"hi":50000,"sch":"10-30%","n":"Master of Social Work / related","off":1},{"l":"master","f":"infosys","c":"Master of Information System","p":"Deakin University","u":"annual","i":"Mar, Jul, Nov","loc":["Melbourne"],"fees":[{"city":null,"amount":44200}],"approx":1,"sch":"10%–25%+ (e.g., international scholarships / bursaries depending on eligibility)","n":"Master of Information Systems","off":1},{"l":"master","f":"infosys","c":"Master of Information System","p":"Edith Cowan University","u":"annual","i":"Feb, Jul","loc":["Perth"],"fees":[{"city":null,"amount":44000}],"approx":1,"sch":"varies (merit / need)","n":"Master of Management Information Systems","off":1},{"l":"master","f":"infosys","c":"Master of Information System","p":"Macquarie University","u":"annual","i":"Feb, Jul","loc":["Sydney"],"fees":[{"city":null,"amount":46300}],"approx":1,"sch":"~10%–up to 25%+ (Early Acceptance/other merit awards)","n":"Master of Information Systems Management","off":1},{"l":"master","f":"infosys","c":"Master of Information System","p":"CQUniversity","u":"annual","i":"Feb, Jul, Nov","loc":["Sydney"],"multi":1,"fees":[{"city":null,"amount":39200}],"approx":1,"sch":"~10%–25%+ (merit scholarships typical)","n":"Master of Information Systems","off":1},{"l":"master","f":"infosys","c":"Master of Information System","p":"University of Southern Queensland (UniSQ)","u":"annual","i":"Feb, Jun, Sep","loc":["Toowoomba","Springfield","Online"],"fees":[{"city":null,"amount":10500}],"approx":1,"sch":"~10%–30% (regional / merit awards)","n":"Master of Information Systems","off":1},{"l":"master","f":"infosys","c":"Master of Information System","p":"Curtin University","u":"annual","i":"Feb, Jul","loc":["Perth"],"fees":[{"city":null,"amount":42000}],"lo":40000,"hi":42000,"sch":"~10%–30%+ (merit & faculty scholarships)","n":"Master of Information Systems & Technology","off":1},{"l":"master","f":"infosys","c":"Master of Information System","p":"Holmes Institute","u":"annual","i":"Multiple","loc":["Sydney","Melbourne"],"fees":[{"city":null,"amount":44000}],"lo":35000,"hi":44000,"sch":"~10%–20% (institutional scholarships)","n":"Master of Information Systems","off":1},{"l":"master","f":"infosys","c":"Master of Information System","p":"Monash University","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":49500}],"approx":1,"sch":"~10%–25% (scholarships like Monash Graduate)","n":"Master of Business Information Systems","off":1},{"l":"master","f":"infosys","c":"Master of Information System","p":"Griffith University","u":"annual","i":"Feb, Jul, Nov","loc":["Brisbane","Gold Coast"],"fees":[{"city":null,"amount":39000}],"approx":1,"sch":"~10%–25% (merit / international awards)","n":"Master of Information Systems & IT Management","off":1},{"l":"master","f":"infosys","c":"Master of Information System","p":"RMIT University","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":36000}],"approx":1,"sch":"~10%–30% (Future Leaders / merit)","n":"Master of Information Systems / IT-related","off":1},{"l":"master","f":"infosys","c":"Master of Information System","p":"La Trobe University","u":"annual","i":"Feb, Jul, Nov","loc":["Melbourne"],"fees":[{"city":null,"amount":43800}],"approx":1,"sch":"~10%–30% (La Trobe Excellence & merit)","n":"Master of Information Technology (with IS streams)","off":1},{"l":"master","f":"infosys","c":"Master of Information System","p":"Central Queensland University (CQU)","u":"annual","i":"Mar, Jul, Nov","loc":["Brisbane"],"fees":[{"city":null,"amount":39690}],"approx":1,"sch":"~10%–25% (merit / regional awards)","n":"Master of Information Systems","off":1},{"l":"master","f":"infosys","c":"Master of Information System","p":"University of Melbourne","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":54000}],"lo":50000,"hi":54000,"sch":"~10%–30%+ (Merit & category scholarships)","n":"Master of Information Systems","off":1},{"l":"master","f":"infosys","c":"Master of Information System","p":"University of Technology Sydney (UTS)","u":"annual","i":"Feb, Jul, Nov","loc":["Sydney"],"fees":[{"city":null,"amount":45000}],"lo":40000,"hi":45000,"sch":"15%–40%+ (Academic Excellence & other awards)","n":"Master of Information Systems (Advanced)","off":1},{"l":"master","f":"infosys","c":"Master of Information System","p":"RMIT University","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":36000}],"approx":1,"sch":"~10–30% (Merit / awards)","n":"(MIS specialty)","off":1},{"l":"master","f":"teaching","c":"Master of Teaching","p":"University of Melbourne","u":"annual","i":"Feb, Jul, Possibly Nov","loc":["Melbourne"],"fees":[{"city":null,"amount":50000}],"lo":40000,"hi":50000,"sch":"10% – 40%+ (uni merit & external)","n":"Master of Teaching (Primary/Secondary)","off":1},{"l":"master","f":"teaching","c":"Master of Teaching","p":"Monash University","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":48000}],"lo":37000,"hi":48000,"sch":"~10% – 30%+ (merit & need)","n":"Master of Teaching","off":1},{"l":"master","f":"teaching","c":"Master of Teaching","p":"UNSW Sydney","u":"annual","i":"Feb","loc":["Sydney"],"fees":[{"city":null,"amount":47000}],"lo":33000,"hi":47000,"sch":"10% – 40%+ (merit/uni awards)","n":"Master of Teaching (Secondary)","off":1},{"l":"master","f":"teaching","c":"Master of Teaching","p":"University of Queensland","u":"annual","i":"Feb","loc":["Brisbane"],"fees":[{"city":null,"amount":45792}],"approx":1,"sch":"~10% – 30%+ (merit/government)","n":"Master of Teaching (Secondary)","off":1},{"l":"master","f":"teaching","c":"Master of Teaching","p":"Flinders University","u":"annual","i":"Feb, Jul","loc":["Adelaide"],"fees":[{"city":null,"amount":40000}],"lo":30000,"hi":40000,"sch":"~10% – 30% (subject to dept)","n":"Master of Teaching","off":1},{"l":"master","f":"teaching","c":"Master of Teaching","p":"Southern Cross University","u":"annual","i":"Feb, Jul","loc":["Gold Coast","Lismore"],"fees":[{"city":null,"amount":40000}],"lo":28000,"hi":40000,"sch":"~10% – 25% (merit/school)","n":"Master of Teaching","off":1},{"l":"master","f":"teaching","c":"Master of Teaching","p":"Western Sydney University","u":"annual","i":"Mar, Jul","loc":["Sydney"],"fees":[{"city":null,"amount":38000}],"lo":28000,"hi":38000,"sch":"~10% – 30% (merit)","n":"Master of Teaching (Secondary)","off":1},{"l":"master","f":"teaching","c":"Master of Teaching","p":"La Trobe University","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":40000}],"lo":30000,"hi":40000,"sch":"~10% – 30% (merit/need)","n":"Master of Teaching (Secondary)","off":1},{"l":"master","f":"teaching","c":"Master of Teaching","p":"Deakin University","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":25400}],"approx":1,"sch":"10% – 30%+ (uni + gov bursaries)","n":"Master of Teaching (Primary/Secondary)","off":1},{"l":"master","f":"teaching","c":"Master of Teaching","p":"QUT","u":"annual","i":"Feb, Jul","loc":["Brisbane"],"fees":[{"city":null,"amount":40000}],"lo":30000,"hi":40000,"sch":"10% – 35% (gov + uni awards)","n":"Master of Teaching (Secondary)","off":1},{"l":"master","f":"teaching","c":"Master of Teaching","p":"Curtin University","u":"annual","i":"Mar, Jul, Nov","loc":["Perth"],"fees":[{"city":null,"amount":40000}],"lo":30000,"hi":40000,"sch":"~10% – 30%+ (merit + other)","n":"Master of Teaching","off":1},{"l":"master","f":"teaching","c":"Master of Teaching","p":"University of Sydney","u":"annual","i":"Feb","loc":["Sydney"],"fees":[{"city":null,"amount":50000}],"lo":37000,"hi":50000,"sch":"~10% – 35% (merit & excellence)","n":"Master of Teaching (Secondary)","off":1},{"l":"master","f":"projectmgmt","c":"Master of Project Management","p":"The University of Sydney","u":"annual","i":"Feb, Jul, Aug","loc":["Sydney"],"fees":[{"city":null,"amount":53000}],"lo":50500,"hi":53000,"sch":"~10%–40% (merit & excellence awards)","n":"Master of Project Management","off":1},{"l":"master","f":"projectmgmt","c":"Master of Project Management","p":"Monash University","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":52500}],"lo":46000,"hi":52500,"sch":"~10%–40% (merit & international scholarships)","n":"Master of Project Management","off":1},{"l":"master","f":"projectmgmt","c":"Master of Project Management","p":"RMIT University","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":41000}],"approx":1,"sch":"~10%–40% (Future Leaders / merit)","n":"Master of Project Management","off":1},{"l":"master","f":"projectmgmt","c":"Master of Project Management","p":"University of Queensland (UQ)","u":"annual","i":"Feb, Jul","loc":["Brisbane"],"fees":[{"city":null,"amount":47000}],"approx":1,"sch":"~10%–35% (merit & faculty awards)","n":"Master of Project Management","off":1},{"l":"master","f":"projectmgmt","c":"Master of Project Management","p":"Queensland University of Technology (QUT)","u":"annual","i":"Feb, Jul","loc":["Brisbane"],"fees":[{"city":null,"amount":33400}],"approx":1,"sch":"~10%–40% (uni + government awards)","n":"Master of Project Management","off":1},{"l":"master","f":"projectmgmt","c":"Master of Project Management","p":"University of Technology Sydney (UTS)","u":"annual","i":"Mar, Jul","loc":["Sydney"],"fees":[{"city":null,"amount":48000}],"lo":43000,"hi":48000,"sch":"~10%–40% (merit/academic excellence)","n":"Master of Project Management","off":1},{"l":"master","f":"projectmgmt","c":"Master of Project Management","p":"Curtin University","u":"annual","i":"Feb, Jul","loc":["Perth"],"fees":[{"city":null,"amount":40000}],"lo":33000,"hi":40000,"sch":"~10%–30% (merit & faculty awards)","n":"Master of Project Management","off":1},{"l":"master","f":"projectmgmt","c":"Master of Project Management","p":"Western Sydney University","u":"annual","i":"Mar, Jul","loc":["Sydney"],"fees":[{"city":null,"amount":38000}],"lo":30000,"hi":38000,"sch":"~10%–35% (merit scholarships)","n":"Master of Project Management","off":1},{"l":"master","f":"projectmgmt","c":"Master of Project Management","p":"University of Wollongong","u":"annual","i":"Feb, Jul","loc":["Wollongong"],"fees":[{"city":null,"amount":40000}],"lo":30000,"hi":40000,"sch":"~10%–35% (merit & international awards)","n":"Master of Project Management","off":1},{"l":"master","f":"projectmgmt","c":"Master of Project Management","p":"Victoria University","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":30000}],"lo":25000,"hi":30000,"sch":"~10%–30% (merit & international)","n":"Master of Project Management","off":1},{"l":"master","f":"projectmgmt","c":"Master of Project Management","p":"CQUniversity (CQU)","u":"annual","i":"Feb, Jul, Nov","loc":["Online"],"multi":1,"fees":[{"city":null,"amount":40000}],"lo":30000,"hi":40000,"sch":"~10%–30% (merit / regional scholarships)","n":"Master of Project Management","off":1},{"l":"master","f":"projectmgmt","c":"Master of Project Management","p":"Australian National University (ANU)","u":"annual","i":"Feb, Jul","loc":["Canberra"],"fees":[{"city":null,"amount":48000}],"approx":1,"sch":"~10%–40% (merit & college awards)","n":"Master of Project Management","off":1},{"l":"master","f":"projectmgmt","c":"Master of Project Management","p":"Swinburne University of Technology","u":"annual","i":"Mar, Aug","loc":["Melbourne"],"fees":[{"city":null,"amount":38480}],"lo":34480,"hi":38480,"sch":"Up to ~25% (course-specific scholarships)","n":"Master of Project Management","off":1},{"l":"master","f":"projectmgmt","c":"Master of Project Management","p":"Bond University","u":"annual","i":"Jan, May, Sep","loc":["Gold Coast"],"fees":[{"city":null,"amount":91215}],"lo":84870,"hi":91215,"sch":"~10%–40%+ (merit & leadership)","n":"Master of Project Management (Professional)","off":1},{"l":"master","f":"projectmgmt","c":"Master of Project Management","p":"AIH Higher Education","u":"annual","i":"Feb","loc":[],"lt":"Australia (private provider)","fees":[{"city":null,"amount":21250}],"approx":1,"sch":"~10%–25% (institution awards)","n":"Master of Project Management","off":1},{"l":"master","f":"nursing","c":"Master of Nursing","p":"The University of Sydney","u":"annual","i":"Feb, Jul","loc":["Sydney"],"fees":[{"city":null,"amount":47000}],"approx":1,"sch":"10% – 35%+ (international merit awards) (Zollege)","n":"Master of Nursing","off":1},{"l":"master","f":"nursing","c":"Master of Nursing","p":"Monash University","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":43500}],"approx":1,"sch":"~15% – 30% (Merit/International) (Zollege)","n":"Master of Nursing Practice","off":1},{"l":"master","f":"nursing","c":"Master of Nursing","p":"Deakin University","u":"annual","i":"Mar","loc":["Melbourne","Geelong"],"fees":[{"city":null,"amount":46400}],"approx":1,"sch":"10% – 50%+ (Vice‑Chancellor’s & merit) (Deakin University)","n":"Master of Nursing (International)","off":1},{"l":"master","f":"nursing","c":"Master of Nursing","p":"University of Southern Queensland","u":"annual","i":"Feb, Jul, Sep","loc":["Toowoomba","Springfield"],"fees":[{"city":null,"amount":30920}],"approx":1,"sch":"~10% – 25% (international support) (University of Southern Queensland)","n":"Master of Nursing","off":1},{"l":"master","f":"nursing","c":"Master of Nursing","p":"Edith Cowan University","u":"annual","i":"Feb, Jul","loc":["Perth"],"fees":[{"city":null,"amount":45400}],"approx":1,"sch":"~10% – 35%+ (merit) (ECU)","n":"Master of Nursing (Graduate Entry)","off":1},{"l":"master","f":"nursing","c":"Master of Nursing","p":"University of Newcastle","u":"annual","i":"Feb, Jul","loc":["Newcastle"],"fees":[{"city":null,"amount":45000}],"lo":37000,"hi":45000,"sch":"~10% – 35%+ (various) (The University of Newcastle, Australia)","n":"Master of Nursing","off":1},{"l":"master","f":"nursing","c":"Master of Nursing","p":"University of Wollongong","u":"annual","i":"Feb, Jul","loc":["Wollongong"],"fees":[{"city":null,"amount":59424}],"lo":44280,"hi":59424,"sch":"~10% – 30%+ (merit & equity) (documents.uow.edu.au)","n":"Master of Nursing (International)","off":1},{"l":"master","f":"nursing","c":"Master of Nursing","p":"Western Sydney University","u":"annual","i":"Feb, Jul","loc":["Sydney"],"fees":[{"city":null,"amount":32848}],"approx":1,"sch":"~10% – 40% (international awards) (Zollege)","n":"Master of Nursing","off":1},{"l":"master","f":"nursing","c":"Master of Nursing","p":"University of Adelaide","u":"annual","i":"Feb, Jul","loc":["Adelaide"],"fees":[{"city":null,"amount":52000}],"approx":1,"sch":"~15% – 50% (Global Academic Excellence etc.) (Zollege)","n":"Master of Nursing (Clinical)","off":1},{"l":"master","f":"nursing","c":"Master of Nursing","p":"Griffith University","u":"annual","i":"Feb, Jun, Nov","loc":["Brisbane","Gold Coast"],"fees":[{"city":null,"amount":36000}],"approx":1,"sch":"~15% – 50% (Remarkable Scholarship) (Zollege)","n":"Master of Nursing","off":1},{"l":"master","f":"nursing","c":"Master of Nursing","p":"University of Technology Sydney (UTS)","u":"annual","i":"Feb, Jul","loc":["Sydney"],"fees":[{"city":null,"amount":39000}],"approx":1,"sch":"25% – 35% (International) (Nursing Preneur)","n":"Master of Nursing (Advanced)","off":1},{"l":"master","f":"nursing","c":"Master of Nursing","p":"University of Queensland","u":"annual","i":"Feb, Jul","loc":["Brisbane"],"fees":[{"city":null,"amount":44000}],"lo":37300,"hi":44000,"sch":"25% – 50% (Merit/International) (University Living)","n":"Master of Nursing Studies","off":1},{"l":"master","f":"nursing","c":"Master of Nursing","p":"The University of Notre Dame Australia","u":"annual","i":"Jan‡","loc":["Sydney","Fremantle"],"fees":[{"city":null,"amount":39330}],"approx":1,"sch":"Various (Merit & Destination Australia) (Collegedunia)","n":"Master of Nursing","off":1},{"l":"master","f":"nursing","c":"Master of Nursing","p":"Charles Darwin University","u":"annual","i":"Feb, Jul","loc":["Darwin"],"fees":[{"city":null,"amount":45000}],"lo":35000,"hi":45000,"sch":"~25% – 50% (Global Leader / merit) (Nursing Preneur)","n":"Master of Nursing","off":1},{"l":"master","f":"nursing","c":"Master of Nursing","p":"La Trobe University","u":"annual","i":"Feb, Jul, Mid‑Year Options","loc":["Melbourne"],"fees":[{"city":null,"amount":45000}],"lo":35000,"hi":45000,"sch":"~15% – 30% (International) (Nursing Preneur)","n":"Master of Nursing","off":1},{"l":"master","f":"accounting","c":"Master of Professional Accounting","p":"UNSW Sydney","u":"annual","i":"Term 1, 2, 3","loc":["Sydney"],"fees":[{"city":null,"amount":42000}],"approx":1,"sch":"10% – 40%+ (merit & excellence awards)","n":"Master of Professional Accounting","off":1},{"l":"master","f":"accounting","c":"Master of Professional Accounting","p":"Edith Cowan University (ECU)","u":"annual","i":"Feb, Jul","loc":["Perth"],"fees":[{"city":null,"amount":40050}],"approx":1,"sch":"10% – 30%+ (institutional awards)","off":1},{"l":"master","f":"accounting","c":"Master of Professional Accounting","p":"University of New England (UNE)","u":"annual","i":"Feb, Jul","loc":["Armidale"],"fees":[{"city":null,"amount":33216}],"approx":1,"sch":"Up to ~20% (International Bursary)","off":1},{"l":"master","f":"accounting","c":"Master of Professional Accounting","p":"Deakin University","u":"annual","i":"Mar, Jul, Nov","loc":["Melbourne","Geelong"],"fees":[{"city":null,"amount":48000}],"approx":1,"sch":"10% – 30%+ (merit/govt awards)","n":"Master of Professional Accounting","off":1},{"l":"master","f":"accounting","c":"Master of Professional Accounting","p":"La Trobe University","u":"annual","i":"Feb, Jul, Nov","loc":["Sydney","Melbourne","Bendigo"],"fees":[{"city":null,"amount":39000}],"approx":1,"sch":"10% – 35%+ (merit & equity scholarships)","n":"Master of Professional Accounting","off":1},{"l":"master","f":"accounting","c":"Master of Professional Accounting","p":"University of Wollongong (UOW)","u":"annual","i":"Feb, Jul","loc":["Wollongong"],"fees":[{"city":null,"amount":55656}],"approx":1,"sch":"10% – 40% (merit and international awards)","off":1},{"l":"master","f":"accounting","c":"Master of Professional Accounting","p":"ANZ Global Education (partner)","u":"annual","i":"Feb, Jun, Oct","loc":["Sydney","Melbourne","Gold Coast","Perth"],"fees":[{"city":null,"amount":35440}],"approx":1,"sch":"10% – 30% (institution / partner awards)","off":1},{"l":"master","f":"accounting","c":"Master of Professional Accounting","p":"RMIT University","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":42000}],"lo":39500,"hi":42000,"sch":"~10% – 30% (Future Leaders / merit)","n":"Master of Professional Accounting","off":1},{"l":"master","f":"accounting","c":"Master of Professional Accounting","p":"Monash University","u":"annual","i":"Feb, Jul","loc":["Melbourne"],"fees":[{"city":null,"amount":38000}],"approx":1,"sch":"10% – 40%+ (wide range of merit scholarships)","n":"Master of Professional Accounting","off":1},{"l":"master","f":"accounting","c":"Master of Professional Accounting","p":"Curtin University","u":"annual","i":"Feb, Jul","loc":["Perth"],"fees":[{"city":null,"amount":42000}],"lo":39000,"hi":42000,"sch":"10% – 30%+ (merit & faculty awards)","n":"Master of Professional Accounting","off":1},{"l":"master","f":"accounting","c":"Master of Professional Accounting","p":"University of South Australia (UniSA)","u":"annual","i":"Feb, Jul, Nov","loc":["Adelaide"],"fees":[{"city":null,"amount":39500}],"lo":36000,"hi":39500,"sch":"10% – 40%+ (excellent international awards)","n":"MPA","off":1},{"l":"master","f":"accounting","c":"Master of Professional Accounting","p":"University of Newcastle","u":"annual","i":"Feb, Jul","loc":["Newcastle"],"fees":[{"city":null,"amount":40000}],"lo":37000,"hi":40000,"sch":"10% – 30% (merit & equity awards)","n":"MPA","off":1},{"l":"master","f":"accounting","c":"Master of Professional Accounting","p":"Griffith University","u":"annual","i":"Feb, Jul, Nov","loc":["Brisbane","Gold Coast"],"fees":[{"city":null,"amount":39000}],"lo":36500,"hi":39000,"sch":"15% – 40% (Remarkable Scholarship & others)","n":"MPA","off":1},{"l":"master","f":"accounting","c":"Master of Professional Accounting","p":"Macquarie University","u":"annual","i":"Feb, Jul, Nov","loc":["Sydney"],"fees":[{"city":null,"amount":45000}],"lo":42000,"hi":45000,"sch":"15% – 40%+ (Merit & equity awards)","n":"MPA","off":1},{"l":"master","f":"accounting","c":"Master of Professional Accounting","p":"Australian National University (ANU)","u":"annual","i":"Feb, Jul, Nov","loc":["Canberra"],"fees":[{"city":null,"amount":49500}],"lo":47000,"hi":49500,"sch":"15% – 40%+","n":"Master of Accounting (similar pathway)","off":1},{"l":"master","f":"accounting","c":"Master of Professional Accounting","p":"University of Sydney","u":"annual","i":"Feb, Jul, Nov","loc":["Sydney"],"fees":[{"city":null,"amount":52000}],"lo":50000,"hi":52000,"sch":"15% – 40%+","n":"Master of Professional Accounting","off":1}];
+
+  const RATES = {
+    livingPrimary: 29710, livingPartner: 10394, livingChild: 4449, travelDefault: 2000,
+    altIncomeLow: 25000, altIncomeHigh: 30000,
+    vacBase: { standard: 2500, asean: 2050, pacific: 745 },
+    onshoreCharge: 1500, stac: 700
+  };
+  const LEVEL_RANK = { diploma: 1, bachelor: 2, master: 3, phd: 4 };
+  const LEVEL_LABEL = { diploma: 'Diploma / VET', bachelor: 'Bachelor', master: 'Master', phd: 'PhD / Doctoral' };
+  const VISA_LABEL = { '500_primary': 'Student visa (500), primary holder', '500_dependant': 'Student visa (500), dependant', barred_temp: '485 / Visitor / 482 / WHV', offshore: 'Outside Australia' };
+  const PASS_LABEL = { standard: 'Standard', asean: 'ASEAN', pacific: 'Pacific / Timor-Leste' };
+  const FIELD_ORDER = ['it','infosys','accounting','business','nursing','socialwork','earlychild','teaching','pkg','hospitality','projectmgmt','community','media','research','graddip'];
+  const FIELD_LABEL = {
+    it: 'Information Technology', infosys: 'Information Systems', accounting: 'Accounting', business: 'Business and Management',
+    nursing: 'Nursing', socialwork: 'Social Work', earlychild: 'Early Childhood', teaching: 'Teaching and Education',
+    pkg: 'Teaching package (GDEC + Master of Teaching)', hospitality: 'Hospitality', projectmgmt: 'Project Management and Construction',
+    community: 'Community Services', media: 'Interactive Media', research: 'Master by Research', graddip: 'Graduate Diploma (AQF 8)'
+  };
+  const CODES = [
+    ['+61','Australia'],['+977','Nepal'],['+91','India'],['+86','China'],['+880','Bangladesh'],['+92','Pakistan'],['+94','Sri Lanka'],['+975','Bhutan'],
+    ['+84','Vietnam'],['+62','Indonesia'],['+60','Malaysia'],['+63','Philippines'],['+66','Thailand'],['+65','Singapore'],['+855','Cambodia'],['+95','Myanmar'],
+    ['+852','Hong Kong'],['+886','Taiwan'],['+82','South Korea'],['+81','Japan'],['+976','Mongolia'],['+670','Timor-Leste'],['+679','Fiji'],['+675','Papua New Guinea'],
+    ['+685','Samoa'],['+676','Tonga'],['+678','Vanuatu'],['+64','New Zealand'],['+1','USA / Canada'],['+44','United Kingdom'],['+353','Ireland'],['+49','Germany'],
+    ['+33','France'],['+39','Italy'],['+34','Spain'],['+55','Brazil'],['+57','Colombia'],['+56','Chile'],['+52','Mexico'],['+54','Argentina'],['+51','Peru'],
+    ['+234','Nigeria'],['+233','Ghana'],['+254','Kenya'],['+27','South Africa'],['+263','Zimbabwe'],['+20','Egypt'],['+90','Turkey'],['+971','UAE'],['+966','Saudi Arabia'],
+    ['+98','Iran'],['+964','Iraq'],['+93','Afghanistan'],['+7','Russia / Kazakhstan'],['+380','Ukraine']
+  ];
+
+  function futureDate(days) { const d = new Date(); d.setDate(d.getDate() + days); return d.toISOString().slice(0, 10); }
+
+  const PRESETS = {
+    same_provider_ext: { expiry: futureDate(60), currentVisa: '500_primary', prevCourse: 'Bachelor of IT', currCourse: 'Bachelor of IT (Final Semester)', fromLevel: 'bachelor', toLevel: 'bachelor', completed: 'no', finish12: 'yes', changedProvider: 'no', prevProvider: 'KOI', currProvider: 'KOI', fee: 10500, feeUnit: 'semester', semRemaining: 1, passport: 'standard', prevOnshore: 'no', partner: false, children: 0, nfs: false },
+    upgrade_dip_bach: { expiry: futureDate(90), currentVisa: '500_primary', prevCourse: 'Diploma of Information Technology', currCourse: 'Bachelor of Information Technology', fromLevel: 'diploma', toLevel: 'bachelor', completed: 'yes', finish12: 'yes', changedProvider: 'yes', prevProvider: 'VIT', currProvider: 'Wentworth Institute', fee: 22000, feeUnit: 'annual', semRemaining: 4, passport: 'standard', prevOnshore: 'yes', partner: false, children: 0, nfs: false },
+    downgrade_bach_dip: { expiry: futureDate(45), currentVisa: '500_primary', prevCourse: 'Bachelor of Business', currCourse: 'Diploma of Leadership & Management', fromLevel: 'bachelor', toLevel: 'diploma', completed: 'no', finish12: 'no', changedProvider: 'yes', prevProvider: 'MIT', currProvider: 'Private VET College', fee: 6000, feeUnit: 'semester', semRemaining: 2, passport: 'standard', prevOnshore: 'no', partner: false, children: 0, nfs: false },
+    blank: { expiry: futureDate(90), currentVisa: '500_primary', prevCourse: '', currCourse: '', fromLevel: 'bachelor', toLevel: 'master', completed: 'yes', finish12: 'yes', changedProvider: 'no', prevProvider: '', currProvider: '', fee: 0, feeUnit: 'annual', semRemaining: 4, passport: 'standard', prevOnshore: 'no', partner: false, children: 0, nfs: false }
+  };
+  const CONTACT_KEYS = ['name', 'email', 'cc', 'phone', 'remarks'];
+  const freshFinder = () => ({ field: '', city: '', sort: 'fee', all: false });
+
+  let state = { ...PRESETS.same_provider_ext, name: '', email: '', cc: '+61', phone: '', remarks: '', sel: null, selCity: '', finder: freshFinder() };
+
+  /* ---------- helpers ---------- */
+  const $ = (id) => document.getElementById(id);
+  const fmtAUD = (n) => 'AUD $' + Math.round(Number.isFinite(Number(n)) ? Number(n) : 0).toLocaleString('en-AU');
+  const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  function daysUntil(str) {
+    if (!str) return null;
+    const t = new Date(str + 'T00:00:00'); if (isNaN(t.getTime())) return null;
+    const now = new Date(); now.setHours(0, 0, 0, 0);
+    return Math.round((t - now) / 86400000);
+  }
+  let toastTimer;
+  function toast(msg) {
+    const box = $('toast-box'); box.innerHTML = '';
+    const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; box.appendChild(el);
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.remove(); }, 3200);
+  }
+  function copyText(text, okMsg) {
+    const fallback = () => {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px';
+      document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta); toast(ok ? okMsg : 'Copy was blocked. Select the text and copy it manually.');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast(okMsg)).catch(fallback);
+    else fallback();
+  }
+
+  /* ---------- contact ---------- */
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  function phoneDigits() {
+    let d = String(state.phone || '').replace(/\D/g, '');
+    if (d.startsWith('0')) d = d.replace(/^0+/, '');
+    return d;
+  }
+  function phoneFull() { const d = phoneDigits(); return d ? state.cc + ' ' + d : ''; }
+  function contactErrors() {
+    const e = {};
+    if (state.email && !EMAIL_RE.test(state.email.trim())) e.email = 'Check the email address. It should look like name@example.com.';
+    const n = phoneDigits().length;
+    if (state.phone && (n < 6 || n > 14)) e.phone = 'Enter 6 to 14 digits after the country code.';
+    return e;
+  }
+
+  /* ---------- provider fees ---------- */
+  function feeInfo(r, city) {
+    if (!r.fees || !r.fees.length) return null;
+    let f = city ? r.fees.find(x => x.city === city) : null;
+    let from = false;
+    if (!f) f = r.fees.find(x => !x.city);
+    if (!f) { f = r.fees.reduce((a, b) => (b.amount < a.amount ? b : a)); from = r.fees.length > 1; }
+    const mult = r.u === 'annual' ? 1 : r.u === 'trimester' ? 3 : 2;
+    const info = { annual: f.amount * mult, base: f.amount, unit: r.u, city: f.city, from };
+    if (r.lo) info.lo = r.lo;
+    if (r.d) { info.pct = r.d; info.est = Math.round(info.annual * (1 - r.d[0] / 100)); }
+    return info;
+  }
+  const UNIT_TXT = { semester: 'per semester', trimester: 'per trimester', annual: 'per year' };
+  function locText(r) { return r.loc && r.loc.length ? r.loc.join(', ') : (r.lt || ''); }
+  function selRec() { return state.sel != null ? DATA[state.sel] : null; }
+
+  /* ---------- rules engine (unchanged rules) ---------- */
+  function evaluate(s) {
+    const daysLeft = daysUntil(s.expiry);
+    const fromR = LEVEL_RANK[s.fromLevel] || 1, toR = LEVEL_RANK[s.toLevel] || 1;
+    const isUpgrade = toR > fromR, isDowngrade = toR < fromR, isSameLevel = toR === fromR;
+    let verdict = 'offshore', headline = 'Must apply OFFSHORE', reason = '';
+    const notes = [];
+
+    if (s.currentVisa === 'offshore') {
+      headline = 'Apply OFFSHORE'; reason = 'Student is already outside Australia. Lodge offshore under Ministerial Direction 115.';
+    } else if (s.nfs) {
+      reason = 'Condition 8503 ("No Further Stay") prevents onshore Student visa lodgement unless formally waived.';
+    } else if (daysLeft !== null && daysLeft < 0) {
+      headline = 'Must apply OFFSHORE (visa expired)';
+      reason = 'From 2 October 2026, the 28-day post-expiry onshore grace period was removed. A valid substantive visa is required to apply onshore.';
+    } else if (s.currentVisa === 'barred_temp') {
+      headline = 'Must apply OFFSHORE (LIN 26/102 ban)';
+      reason = 'Holders of 485, Visitor (600/601/651), 482, 457, and Working Holiday (417/462) visas cannot lodge a Student visa onshore and must be offshore at lodgement and grant.';
+    } else if (s.currentVisa === '500_dependant') {
+      reason = 'Under the 2 October 2026 rules, Student visa dependants switching to a primary Student visa must apply offshore unless a narrow exemption applies.';
+    } else if (s.toLevel === 'phd') {
+      verdict = 'onshore'; headline = 'Eligible to apply ONSHORE';
+      reason = 'PhD / Doctoral course applicants are exempt under LIN 26/087 and can apply onshore.';
+    } else if (s.completed === 'no') {
+      if (s.changedProvider === 'no' && s.finish12 === 'yes' && isSameLevel) {
+        verdict = 'onshore'; headline = 'Eligible to apply ONSHORE';
+        reason = 'Meets LIN 26/087 exemption: continuing the same principal course with the same provider and completing within 12 months of the original CoE end date.';
+      } else {
+        const parts = [];
+        if (s.changedProvider === 'yes') parts.push('changed education provider');
+        if (s.finish12 === 'no') parts.push('needs more than 12 months past CoE end date');
+        if (!isSameLevel) parts.push(`changing course level (${LEVEL_LABEL[s.fromLevel]} to ${LEVEL_LABEL[s.toLevel]}) without completing the principal course`);
+        reason = `Does not meet the LIN 26/087 course-completion exemption because the student ${parts.join(' and ')}. Must lodge and be granted offshore.`;
+      }
+    } else if (isUpgrade) {
+      verdict = 'onshore'; headline = 'Eligible to apply ONSHORE';
+      reason = `Meets LIN 26/087 progression exemption: completed ${LEVEL_LABEL[s.fromLevel]} and moving UP to ${LEVEL_LABEL[s.toLevel]} (one further higher AQF course).`;
+    } else {
+      reason = isDowngrade
+        ? `Course downgrade (${LEVEL_LABEL[s.fromLevel]} to ${LEVEL_LABEL[s.toLevel]}) is not exempt under LIN 26/087. Student must apply offshore and be offshore at grant.`
+        : `Same-level study (${LEVEL_LABEL[s.fromLevel]} to ${LEVEL_LABEL[s.toLevel]}) after completing a course is not exempt under LIN 26/087. Must apply offshore.`;
+    }
+
+    const rawFee = Math.max(0, Number(s.fee) || 0);
+    const perSemFee = s.feeUnit === 'annual' ? rawFee / 2 : rawFee;
+    const annualFee = s.feeUnit === 'annual' ? rawFee : rawFee * 2;
+    const semRem = Math.max(1, parseInt(s.semRemaining, 10) || 1);
+    const totalRemainingTuition = perSemFee * semRem;
+    const tuitionForVisa = semRem <= 2 ? totalRemainingTuition : annualFee;
+    const children = Math.max(0, parseInt(s.children, 10) || 0);
+    const livingCost = RATES.livingPrimary + (s.partner ? RATES.livingPartner : 0) + children * RATES.livingChild;
+    const travelCost = RATES.travelDefault;
+    const totalFundsNeeded = livingCost + tuitionForVisa + travelCost;
+    const altIncome = RATES.altIncomeLow, altIncomeHigh = RATES.altIncomeHigh;
+
+    const baseVac = RATES.vacBase[s.passport] || RATES.vacBase.standard;
+    const onshoreExempt = s.passport === 'asean' || s.passport === 'pacific';
+    const onshoreCharge = onshoreExempt ? 0 : RATES.onshoreCharge;
+    const stacCharge = s.prevOnshore === 'yes' ? RATES.stac : 0;
+    const onshoreVacTotal = baseVac + onshoreCharge + stacCharge;
+    const offshoreVacTotal = baseVac;
+    const expectedVac = verdict === 'onshore' ? onshoreVacTotal : offshoreVacTotal;
+
+    if (daysLeft !== null && daysLeft >= 0 && daysLeft <= 30) notes.push(`Urgent expiry: only ${daysLeft} days left until ${s.expiry}. Start CoE and OSHC immediately.`);
+    else if (daysLeft !== null && daysLeft > 30 && daysLeft <= 90) notes.push(`${daysLeft} days left until visa expiry (${s.expiry}). Good window to prepare CoE, OSHC, and funds.`);
+    if (verdict === 'onshore') {
+      notes.push('Onshore lodgement grants a Bridging Visa A (BVA). If the student wants to travel overseas while waiting, they must get a Bridging Visa B (BVB) before departing.');
+      if (onshoreVacTotal > offshoreVacTotal) notes.push(`Fee tip: applying onshore costs ${fmtAUD(onshoreVacTotal)} vs ${fmtAUD(offshoreVacTotal)} offshore (saves ${fmtAUD(onshoreVacTotal - offshoreVacTotal)} in government fees if willing to wait offshore).`);
+    } else {
+      notes.push('Offshore rule: student must be outside Australia both when lodging AND when the visa is granted. No Bridging Visa is issued for an offshore application.');
+    }
+    if (isDowngrade) notes.push(`High Genuine Student (GS) risk: moving down from ${LEVEL_LABEL[s.fromLevel]} to ${LEVEL_LABEL[s.toLevel]} requires strong career/academic justification.`);
+    if (s.changedProvider === 'yes') notes.push(`Provider change (${s.prevProvider || 'previous'} to ${s.currProvider || 'new'}): check the 6-month principal course release letter rule if they have not completed 6 months.`);
+    if (s.partner || children > 0) notes.push('Family inclusion check: from 2 October 2026, most new Student visa applicants cannot include partners/children unless exempt (e.g. ASEAN/Pacific passport, PhD, finishing current course, or existing secondary holder on 2 Oct 2026).');
+
+    const rec = selRec();
+    const info = rec ? feeInfo(rec, s.selCity) : null;
+    if (rec) {
+      notes.push(`Selected: ${rec.c} at ${rec.p}${info && info.city ? ' (' + info.city + ')' : ''}. Funds use the first 12 months of tuition at the listed fee, before any discount.`);
+      if (rec.off) notes.push('Offshore university fees are listed as ranges. The upper end is used so the funds figure is not understated.');
+      if (!info) notes.push('The spreadsheet has no fee for this provider. Enter the fee in step 5 to complete the funds total.');
+      if (rec.i) notes.push(`Next intakes listed: ${rec.i}. Check the CoE start date fits the visa timeline.`);
+    }
+    return { daysLeft, verdict, headline, reason, perSemFee, annualFee, semRem, totalRemainingTuition, tuitionForVisa, livingCost, travelCost, totalFundsNeeded, altIncome, altIncomeHigh, baseVac, onshoreExempt, onshoreCharge, stacCharge, onshoreVacTotal, offshoreVacTotal, expectedVac, notes, rec, info, isUpgrade };
+  }
+
+  /* ---------- finder ---------- */
+  function finderMode(ev) {
+    if (state.completed !== 'yes') return 'wait';
+    if (!ev.isUpgrade) return 'wait';
+    if (state.toLevel === 'phd') return 'phd';
+    return 'on';
+  }
+  function finderPool(ev) {
+    const off = ev.verdict === 'offshore' ? 1 : 0;
+    const out = [];
+    DATA.forEach((r, i) => {
+      if (r.off !== off) return;
+      if (r.l === state.toLevel || (state.toLevel === 'master' && r.l === 'graddip')) out.push(i);
+    });
+    return out;
+  }
+  function renderFinder(ev) {
+    const mode = finderMode(ev);
+    const box = $('finder');
+    const srcEl = $('finder-src');
+    if (mode !== 'on') {
+      srcEl.textContent = '';
+      const msg = mode === 'phd'
+        ? 'PhD providers are not in the spreadsheet. Enter the course and fee manually below.'
+        : 'This step opens when the student has completed their course and is moving up an AQF level (for example Bachelor to Master). Set that in step 3.';
+      return `<div class="empty">${esc(msg)}</div>`;
+    }
+    const pool = finderPool(ev);
+    srcEl.innerHTML = `<span class="src">${ev.verdict === 'offshore' ? 'Offshore list: universities' : 'Onshore list: colleges and universities'}</span>`;
+    const counts = {};
+    pool.forEach(i => { const f = DATA[i].f; counts[f] = (counts[f] || 0) + 1; });
+    const fields = FIELD_ORDER.filter(f => counts[f]);
+    if (!fields.includes(state.finder.field)) { state.finder.field = ''; state.finder.city = ''; }
+    let h = `<p class="lbl" style="margin-bottom:8px">What does the student want to study? (${esc(LEVEL_LABEL[state.toLevel])})</p><div class="chips" role="group" aria-label="Field of study">`;
+    fields.forEach(f => { h += `<button type="button" class="chip" data-field="${f}" aria-pressed="${state.finder.field === f}">${esc(FIELD_LABEL[f])}<small>${counts[f]}</small></button>`; });
+    h += '</div>';
+    if (!fields.length) return h + '<div class="empty" style="margin-top:14px">No courses at this level in the spreadsheet for this list.</div>';
+    if (!state.finder.field) return h + '<div class="empty" style="margin-top:14px">Pick a field above to see matching providers, fees and intakes.</div>';
+
+    let list = pool.filter(i => DATA[i].f === state.finder.field);
+    const cityCount = {};
+    list.forEach(i => (DATA[i].loc || []).forEach(c => { cityCount[c] = (cityCount[c] || 0) + 1; }));
+    const cities = Object.keys(cityCount).sort((a, b) => cityCount[b] - cityCount[a] || a.localeCompare(b)).slice(0, 14);
+    if (state.finder.city && !cities.includes(state.finder.city)) state.finder.city = '';
+    const city = state.finder.city;
+    if (city) list = list.filter(i => DATA[i].multi || (DATA[i].loc || []).includes(city));
+    const items = list.map(i => ({ i, r: DATA[i], info: feeInfo(DATA[i], city) }));
+    const sort = state.finder.sort;
+    items.sort((a, b) => {
+      if (sort === 'name') return a.r.p.localeCompare(b.r.p);
+      const av = a.info ? a.info.annual : (sort === 'fee-desc' ? -1 : Infinity);
+      const bv = b.info ? b.info.annual : (sort === 'fee-desc' ? -1 : Infinity);
+      return sort === 'fee-desc' ? bv - av : av - bv;
+    });
+    h += `<div class="tools-row">
+      <div class="field"><label for="f-city">Campus city</label><select id="f-city" class="input"><option value="">Any city</option>${cities.map(c => `<option value="${esc(c)}"${c === city ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+      <div class="field"><label for="f-sort">Sort by</label><select id="f-sort" class="input">
+        <option value="fee"${sort === 'fee' ? ' selected' : ''}>Lowest fee first</option>
+        <option value="fee-desc"${sort === 'fee-desc' ? ' selected' : ''}>Highest fee first</option>
+        <option value="name"${sort === 'name' ? ' selected' : ''}>Provider A to Z</option></select></div></div>`;
+    h += `<p class="count">${items.length} provider${items.length === 1 ? '' : 's'} for ${esc(FIELD_LABEL[state.finder.field])}${city ? ' in ' + esc(city) : ''}. Fees are first-year tuition, before discounts.</p>`;
+    if (!items.length) return h + '<div class="empty" style="margin-top:10px">No providers match that city. Try another city or choose Any city.</div>';
+    const shown = items;
+    h += '<div class="plist">';
+    shown.forEach(({ i, r, info }) => {
+      const sel = state.sel === i;
+      let fee;
+      if (!info) fee = '<strong style="font-size:14px;color:var(--ink-3)">Fee not listed</strong><span>Enter it in step 5</span>';
+      else {
+        fee = `<strong>${info.from ? 'From ' : ''}${fmtAUD(info.annual)}</strong>`;
+        if (r.off) fee += `<span>${info.lo ? fmtAUD(info.lo) + ' to ' + fmtAUD(info.annual) + ' ' : ''}per year${r.sch ? '' : ''}</span>`;
+        else fee += `<span>${info.unit === 'annual' ? 'per year' : fmtAUD(info.base) + ' ' + UNIT_TXT[info.unit]}</span>`;
+        if (info.est) fee += `<span class="disc">~${info.pct.length > 1 ? info.pct[0] + '–' + info.pct[1] : info.pct[0]}% off ≈ ${fmtAUD(info.est)}</span>`;
+        else if (r.sch) fee += `<span class="disc">${esc(r.sch.length > 70 ? r.sch.slice(0, 68) + '…' : r.sch)}</span>`;
+      }
+      const lt = locText(r);
+      h += `<article class="prov${sel ? ' is-sel' : ''}">
+        <div><h4>${esc(r.p)}${r.u === 'trimester' ? '<span class="tag">trimester</span>' : ''}</h4>
+          <p class="course">${esc(r.c)}</p>
+          <p class="meta">${lt ? `<span>${esc(lt)}</span>` : ''}${r.i ? `<span>Intake: ${esc(r.i)}</span>` : ''}</p></div>
+        <div class="fee">${fee}<button type="button" class="btn small${sel ? ' primary' : ''}" data-pick="${i}" aria-pressed="${sel}">${sel ? 'Selected' : 'Select'}</button></div>
+      </article>`;
+    });
+    h += '</div>';
+    return h;
+  }
+
+  function selectProvider(i) {
+    if (state.sel === i) { state.sel = null; state.selCity = ''; render(true); return; }
+    const r = DATA[i];
+    const info = feeInfo(r, state.finder.city);
+    state.sel = i; state.selCity = state.finder.city;
+    state.currCourse = r.c; state.currProvider = r.p;
+    state.fee = info ? info.annual : 0;
+    state.feeUnit = 'annual'; state.semRemaining = 4;
+    const pv = (state.prevProvider || '').trim().toLowerCase();
+    if (pv && !r.p.toLowerCase().includes(pv) && !pv.includes(r.p.toLowerCase())) state.changedProvider = 'yes';
+    syncForm(); render(true);
+  }
+
+  /* ---------- note + CSV ---------- */
+  function noteData() {
+    const ev = evaluate(state), r = ev.rec, info = ev.info;
+    const when = new Date();
+    return { ev, r, info, when };
+  }
+  function buildNote() {
+    const { ev, r, info, when } = noteData();
+    const L = [];
+    const v = (x) => (x && String(x).trim()) || 'Not provided';
+    L.push('STUDENT VISA CONSULTATION NOTE');
+    L.push('Date: ' + when.toLocaleString('en-AU', { dateStyle: 'full', timeStyle: 'short' }));
+    L.push('');
+    L.push('STUDENT');
+    L.push('Name: ' + v(state.name)); L.push('Email: ' + v(state.email)); L.push('Phone: ' + v(phoneFull()));
+    L.push('Passport group: ' + PASS_LABEL[state.passport]);
+    L.push('');
+    L.push('CURRENT VISA');
+    L.push('Visa held: ' + VISA_LABEL[state.currentVisa]);
+    L.push('Expiry: ' + (state.expiry || 'Not set') + (ev.daysLeft !== null ? ` (${ev.daysLeft < 0 ? Math.abs(ev.daysLeft) + ' days ago' : ev.daysLeft + ' days left'})` : ''));
+    L.push('Current visa applied onshore: ' + (state.prevOnshore === 'yes' ? 'Yes' : 'No'));
+    L.push('No Further Stay (8503): ' + (state.nfs ? 'Yes' : 'No'));
+    L.push('Partner included: ' + (state.partner ? 'Yes' : 'No') + ' | Children: ' + (parseInt(state.children, 10) || 0));
+    L.push('');
+    L.push('STUDY HISTORY AND PLAN');
+    L.push(`Previous course: ${v(state.prevCourse)} (${LEVEL_LABEL[state.fromLevel]}), ${state.completed === 'yes' ? 'completed' : 'still finishing' + (state.finish12 === 'yes' ? ', within 12 months of CoE end' : ', more than 12 months past CoE end')}`);
+    L.push(`Next course: ${v(state.currCourse)} (${LEVEL_LABEL[state.toLevel]})`);
+    L.push('Provider: ' + (state.changedProvider === 'yes' ? `changed (${v(state.prevProvider)} to ${v(state.currProvider)})` : `same (${v(state.currProvider || state.prevProvider)})`));
+    if (r) {
+      L.push('Chosen from provider list: ' + r.p + ' | ' + r.c + (info && info.city ? ' | ' + info.city : '') + (locText(r) ? ' | Campuses: ' + locText(r) : '') + (r.i ? ' | Intakes: ' + r.i : ''));
+      if (info) L.push(`Listed fee: ${fmtAUD(info.annual)} first year${info.lo ? ' (range ' + fmtAUD(info.lo) + ' to ' + fmtAUD(info.annual) + ')' : ''}${info.est ? '; with typical discount about ' + fmtAUD(info.est) : ''}`);
+      else L.push('Listed fee: not in spreadsheet');
+    }
+    L.push('');
+    L.push('LODGEMENT PREDICTION');
+    L.push(ev.headline); L.push(ev.reason);
+    L.push('');
+    L.push('FUNDS TO SHOW');
+    L.push('Living costs (12 months): ' + fmtAUD(ev.livingCost));
+    L.push('Tuition for visa: ' + fmtAUD(ev.tuitionForVisa));
+    L.push('Travel allowance: ' + fmtAUD(ev.travelCost));
+    L.push('Total: ' + fmtAUD(ev.totalFundsNeeded));
+    L.push('Alternative annual income option: ' + fmtAUD(ev.altIncome) + ' to ' + fmtAUD(ev.altIncomeHigh) + ' per year');
+    L.push('');
+    L.push('VISA APPLICATION CHARGE (primary applicant)');
+    L.push('Expected: ' + fmtAUD(ev.expectedVac) + ` | If onshore ${fmtAUD(ev.onshoreVacTotal)} | If offshore ${fmtAUD(ev.offshoreVacTotal)}`);
+    L.push('');
+    L.push('KEY POINTS');
+    ev.notes.forEach(n => L.push('- ' + n));
+    L.push('');
+    L.push('COUNSELLOR REMARKS');
+    L.push((state.remarks || '').trim() || 'None');
+    L.push('');
+    L.push('Estimates only. Confirm eligibility and fees on the Home Affairs site before lodgement.');
+    return L.join('\n');
+  }
+  function csvRow() {
+    const { ev, r, info, when } = noteData();
+    const cols = [
+      ['Date', when.toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' })],
+      ['Name', state.name], ['Email', state.email], ['Phone', phoneFull(), 'phone'],
+      ['Passport Group', PASS_LABEL[state.passport]], ['Visa Expiry', state.expiry], ['Days Left', ev.daysLeft == null ? '' : ev.daysLeft],
+      ['Current Visa', VISA_LABEL[state.currentVisa]], ['Verdict', ev.verdict === 'onshore' ? 'Onshore' : 'Offshore'], ['Verdict Reason', ev.reason],
+      ['Previous Course', state.prevCourse], ['Level From', LEVEL_LABEL[state.fromLevel]], ['Course Completed', state.completed === 'yes' ? 'Yes' : 'No'],
+      ['Target Course', state.currCourse], ['Level To', LEVEL_LABEL[state.toLevel]], ['Provider', state.currProvider],
+      ['Campus', r ? (info && info.city ? info.city : locText(r)) : ''], ['Intakes', r ? r.i : ''],
+      ['Tuition For Visa (AUD)', Math.round(ev.tuitionForVisa)], ['Living Cost (AUD)', ev.livingCost], ['Travel (AUD)', ev.travelCost], ['Total Funds (AUD)', Math.round(ev.totalFundsNeeded)],
+      ['Visa Fee Estimate (AUD)', ev.expectedVac], ['Partner', state.partner ? 'Yes' : 'No'], ['Children', parseInt(state.children, 10) || 0],
+      ['Key Notes', ev.notes.join(' | ')], ['Counsellor Remarks', (state.remarks || '').trim()]
+    ];
+    return cols;
+  }
+  function csvCell(val, kind) {
+    let s = val == null ? '' : String(val);
+    s = s.replace(/\r?\n/g, ' ');
+    if (kind === 'phone' && s) return '"=""' + s.replace(/"/g, '""') + '"""';
+    if (/^[=+\-@\t]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  function buildCsv() {
+    const cols = csvRow();
+    return cols.map(c => csvCell(c[0])).join(',') + '\r\n' + cols.map(c => csvCell(c[1], c[2])).join(',') + '\r\n';
+  }
+  function buildTsvRow() {
+    return csvRow().map(c => String(c[1] == null ? '' : c[1]).replace(/[\t\r\n]+/g, ' ')).join('\t');
+  }
+  async function downloadCsv() {
+    const csv = '﻿' + buildCsv();
+    const who = (state.name || 'student').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'student';
+    const filename = `consultation-${who}-${new Date().toISOString().slice(0, 10)}.csv`;
+    try {
+      const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
+      if (!dl) throw { code: 'unavailable' };
+      await dl.save({ filename, data: csv });
+      toast('CSV ready: ' + filename);
+    } catch (e) {
+      if (e && e.code === 'declined') { toast('Download cancelled.'); return; }
+      copyText(buildCsv(), 'Downloads are not available here, so the CSV was copied instead. Paste it into a text file or spreadsheet.');
+    }
+  }
+
+  /* ---------- render ---------- */
+  function syncForm() {
+    const setV = (id, v) => { const el = $(id); if (el && el.value !== String(v)) el.value = v; };
+    const setC = (id, v) => { const el = $(id); if (el) el.checked = Boolean(v); };
+    setV('q-name', state.name); setV('q-email', state.email); setV('q-cc', state.cc); setV('q-phone', state.phone);
+    setV('q-expiry', state.expiry); setV('q-current-visa', state.currentVisa);
+    setV('q-prev-course', state.prevCourse); setV('q-curr-course', state.currCourse);
+    setV('q-from-level', state.fromLevel); setV('q-to-level', state.toLevel);
+    setV('q-prev-provider', state.prevProvider); setV('q-curr-provider', state.currProvider);
+    setV('q-fee', state.fee || ''); setV('q-passport', state.passport); setV('q-prev-onshore', state.prevOnshore);
+    setC('q-partner', state.partner); setV('q-children', state.children || ''); setC('q-nfs', state.nfs); setV('q-remarks', state.remarks);
+  }
+  function styleSegments() {
+    const apply = (sel, attr, val) => document.querySelectorAll(sel).forEach(b => b.setAttribute('aria-pressed', String(b.getAttribute(attr)) === String(val)));
+    apply('.completed-btn', 'data-completed', state.completed); apply('.finish12-btn', 'data-finish12', state.finish12);
+    apply('.prov-btn', 'data-changed-prov', state.changedProvider); apply('.fee-unit-btn', 'data-fee-unit', state.feeUnit); apply('.sem-btn', 'data-sem-rem', state.semRemaining);
+    $('finish-12m-wrap').classList.toggle('fade', state.completed === 'yes');
+  }
+  let finderSig = '';
+  function render(forceFinder) {
+    styleSegments();
+    const ev = evaluate(state);
+    // drop a selection that no longer fits the current list
+    if (state.sel != null) {
+      const r = DATA[state.sel];
+      const fits = finderMode(ev) === 'on' && r.off === (ev.verdict === 'offshore' ? 1 : 0) && (r.l === state.toLevel || (state.toLevel === 'master' && r.l === 'graddip'));
+      if (!fits) { state.sel = null; state.selCity = ''; return render(true); }
+    }
+
+    const hint = $('expiry-hint');
+    if (ev.daysLeft === null) hint.textContent = '';
+    else if (ev.daysLeft < 0) hint.innerHTML = `<span style="color:var(--off);font-weight:600">Expired ${Math.abs(ev.daysLeft)} days ago</span>`;
+    else if (ev.daysLeft <= 30) hint.innerHTML = `<span style="color:var(--off);font-weight:600">${ev.daysLeft} days left (urgent)</span>`;
+    else hint.textContent = ev.daysLeft + ' days left';
+
+    const errs = contactErrors();
+    [['email', 'q-email'], ['phone', 'q-phone']].forEach(([k, id]) => {
+      const el = $('err-' + k); el.hidden = !errs[k]; el.textContent = errs[k] || '';
+      $(id).setAttribute('aria-invalid', errs[k] ? 'true' : 'false');
+    });
+
+    const sig = [finderMode(ev), ev.verdict, state.toLevel, state.finder.field, state.finder.city, state.finder.sort, state.finder.all, state.sel].join('|');
+    if (forceFinder === true || sig !== finderSig) { finderSig = sig; $('finder').innerHTML = renderFinder(ev); }
+
+    const feeNote = $('fee-note');
+    if (ev.rec) {
+      feeNote.hidden = false; feeNote.className = 'callout' + (ev.info ? '' : ' warn');
+      feeNote.textContent = ev.info ? `Filled from ${ev.rec.p}: ${fmtAUD(ev.info.annual)} per year. You can still change the amount.` : `${ev.rec.p} has no fee in the spreadsheet. Enter the fee to complete the funds total.`;
+    } else feeNote.hidden = true;
+
+    const on = ev.verdict === 'onshore';
+    $('verdict').innerHTML = `<div class="verdict ${on ? 'on' : 'off'}"><span class="pill">${on ? 'ONSHORE' : 'OFFSHORE'}</span><h2>${esc(ev.headline)}</h2><p>${esc(ev.reason)}</p></div>`;
+
+    const rec = ev.rec;
+    const tuitionLabel = rec ? `First-year tuition, ${esc(rec.p)}` : `Tuition for visa (${ev.semRem <= 2 ? ev.semRem + ' sem left' : 'first 12 months'})`;
+    let fin = `<div class="eyebrow">Funds to show</div>
+      <div class="total"><strong>${fmtAUD(ev.totalFundsNeeded)}</strong><span class="hint">living + tuition + travel</span></div>
+      <div class="lines">
+        <div class="line"><span>Living, 12 months${state.partner || state.children > 0 ? ' (with family)' : ''}</span><b>${fmtAUD(ev.livingCost)}</b></div>
+        <div class="line"><span>${tuitionLabel}</span><b>${!state.fee ? (rec ? 'Not listed' : 'Pick a provider or enter a fee') : fmtAUD(ev.tuitionForVisa)}</b></div>
+        <div class="line"><span>Return travel</span><b>${fmtAUD(ev.travelCost)}</b></div>`;
+    if (rec && ev.info && ev.info.est) fin += `<div class="line muted"><span>With typical discount (not counted)</span><b>about ${fmtAUD(ev.info.est)}</b></div>`;
+    if (!rec && state.fee) fin += `<div class="line muted"><span>Remaining tuition (${ev.semRem}${ev.semRem === 4 ? '+' : ''} sem x ${fmtAUD(ev.perSemFee)})</span><b>${fmtAUD(ev.totalRemainingTuition)}</b></div>`;
+    fin += `</div>`;
+    if (rec && !ev.info && !state.fee) fin += `<div class="callout warn">Provider fee not listed, so the total is understated. Enter the fee in step 5.</div>`;
+    fin += `<div class="callout"><span>Show annual income of</span><b>${fmtAUD(ev.altIncome)} – ${fmtAUD(ev.altIncomeHigh).replace('AUD ', '')} / yr</b></div>`;
+    $('finances').innerHTML = fin;
+
+    $('vac').innerHTML = `<div class="eyebrow">Estimated visa fee, primary applicant</div>
+      <div class="total" style="margin-bottom:0"><strong>${fmtAUD(ev.expectedVac)}</strong></div>
+      <div class="two-up">
+        <div class="opt${on ? ' hot' : ''}"><span>If onshore</span><strong>${fmtAUD(ev.onshoreVacTotal)}</strong><small>Base ${fmtAUD(ev.baseVac)}${ev.onshoreCharge ? ' + $1,500' : ''}${ev.stacCharge ? ' + $700 STAC' : ''}</small></div>
+        <div class="opt${on ? '' : ' hot'}"><span>If offshore</span><strong>${fmtAUD(ev.offshoreVacTotal)}</strong><small>Base charge only</small></div>
+      </div>`;
+
+    $('key-notes-list').innerHTML = ev.notes.map(n => `<li><span>${esc(n)}</span></li>`).join('');
+    $('mbar-label').textContent = on ? 'Onshore · funds to show' : 'Offshore · funds to show';
+    $('mbar-total').textContent = fmtAUD(ev.totalFundsNeeded);
+    updateTabs();
+  }
+
+  /* ---------- steps ---------- */
+  const STEPS = ['Student', 'Visa', 'Study', 'Provider', 'Fees', 'Remarks'];
+  let step = 1;
+  function showStep(scroll) {
+    document.querySelectorAll('.stepcard').forEach(s => { s.hidden = Number(s.dataset.step) !== step; });
+    document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(Number(t.dataset.go) === step)));
+    if (scroll) { const tb = $('tabs'); if (tb.getBoundingClientRect().top < 0) tb.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  }
+  function buildSteps() {
+    $('tabs').innerHTML = STEPS.map((l, i) => `<button type="button" class="tab" role="tab" data-go="${i + 1}"><span class="step">${i + 1}</span>${l}</button>`).join('');
+    document.querySelectorAll('.stepcard').forEach(sec => {
+      const n = Number(sec.dataset.step);
+      const nav = document.createElement('div'); nav.className = 'nav';
+      nav.innerHTML = (n > 1 ? `<button type="button" class="btn" data-go="${n - 1}">Back</button>` : '') + (n < STEPS.length ? `<button type="button" class="btn primary" data-go="${n + 1}">Next: ${STEPS[n]}</button>` : '');
+      sec.appendChild(nav);
+    });
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-go]'); if (!b) return;
+      step = Number(b.dataset.go); showStep(true);
+    });
+    showStep(false);
+  }
+  function updateTabs() {
+    const er = contactErrors();
+    const t1 = state.name.trim() && state.email.trim() && !er.email && phoneDigits().length >= 6 && !er.phone;
+    document.querySelectorAll('.tab').forEach(t => {
+      const n = Number(t.dataset.go);
+      t.classList.toggle('done', n === 1 ? !!t1 : n === 4 ? state.sel != null : false);
+    });
+  }
+
+  /* ---------- events ---------- */
+  function bind() {
+    buildSteps();
+    $('q-cc').innerHTML = CODES.map(([c, n]) => `<option value="${c}">${c} ${esc(n)}</option>`).join('');
+    syncForm();
+    const loadPreset = (key) => {
+      const p = PRESETS[key]; if (!p) return;
+      const keep = key === 'blank' ? { name: '', email: '', cc: '+61', phone: '', remarks: '' } : Object.fromEntries(CONTACT_KEYS.map(k => [k, state[k]]));
+      state = { ...p, ...keep, sel: null, selCity: '', finder: freshFinder() };
+      syncForm(); render(true);
+    };
+    $('preset-select').addEventListener('change', e => loadPreset(e.target.value));
+    $('reset-btn').addEventListener('click', () => { $('preset-select').value = 'blank'; loadPreset('blank'); toast('Cleared all fields'); });
+
+    const bindInput = (id, key, type) => {
+      const el = $(id); if (!el) return;
+      const fn = () => {
+        if (type === 'number') state[key] = parseFloat(el.value) || 0;
+        else if (type === 'int') state[key] = Math.max(0, parseInt(el.value, 10) || 0);
+        else if (type === 'checkbox') state[key] = el.checked;
+        else state[key] = el.value;
+        render();
+      };
+      el.addEventListener('input', fn); el.addEventListener('change', fn);
+    };
+    [['q-name','name'],['q-email','email'],['q-cc','cc'],['q-phone','phone'],['q-remarks','remarks'],['q-expiry','expiry'],['q-current-visa','currentVisa'],['q-prev-course','prevCourse'],['q-curr-course','currCourse'],
+     ['q-from-level','fromLevel'],['q-to-level','toLevel'],['q-prev-provider','prevProvider'],['q-curr-provider','currProvider'],['q-passport','passport'],['q-prev-onshore','prevOnshore']].forEach(([id, k]) => bindInput(id, k, 'text'));
+    bindInput('q-fee', 'fee', 'number'); bindInput('q-partner', 'partner', 'checkbox'); bindInput('q-children', 'children', 'int'); bindInput('q-nfs', 'nfs', 'checkbox');
+
+    const bindSeg = (sel, attr, key, isInt) => document.querySelectorAll(sel).forEach(btn => btn.addEventListener('click', () => {
+      const raw = btn.getAttribute(attr); state[key] = isInt ? parseInt(raw, 10) : raw; render();
+    }));
+    bindSeg('.completed-btn', 'data-completed', 'completed'); bindSeg('.finish12-btn', 'data-finish12', 'finish12');
+    bindSeg('.prov-btn', 'data-changed-prov', 'changedProvider'); bindSeg('.fee-unit-btn', 'data-fee-unit', 'feeUnit'); bindSeg('.sem-btn', 'data-sem-rem', 'semRemaining', true);
+
+    const finder = $('finder');
+    finder.addEventListener('click', e => {
+      const t = e.target.closest('[data-field],[data-pick],[data-all]'); if (!t) return;
+      if (t.dataset.field) { state.finder.field = state.finder.field === t.dataset.field ? '' : t.dataset.field; state.finder.city = ''; state.finder.all = false; }
+      else if (t.dataset.pick) { selectProvider(parseInt(t.dataset.pick, 10)); return; }
+      else if (t.dataset.all) state.finder.all = !state.finder.all;
+      render();
+    });
+    finder.addEventListener('change', e => {
+      if (e.target.id === 'f-city') { state.finder.city = e.target.value; state.finder.all = false; render(); }
+      if (e.target.id === 'f-sort') { state.finder.sort = e.target.value; render(); }
+    });
+
+    $('copy-note-btn').addEventListener('click', () => {
+      const miss = [];
+      if (!state.name.trim()) miss.push('name'); const er = contactErrors();
+      if (er.email) miss.push('a valid email'); if (er.phone) miss.push('a valid phone number');
+      copyText(buildNote(), miss.length ? 'Note copied. It is missing ' + miss.join(', ') + '.' : 'Consultation note copied');
+    });
+    $('csv-btn').addEventListener('click', downloadCsv);
+    $('row-btn').addEventListener('click', () => copyText(buildTsvRow(), 'Row copied. Paste it into a spreadsheet.'));
+    $('mbar-btn').addEventListener('click', () => $('results').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }
+
+  bind(); render(true);
+})();
+</script>
+
+</body></html>
