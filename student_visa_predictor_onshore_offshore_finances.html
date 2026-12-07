@@ -206,6 +206,22 @@ textarea.input { min-height: 92px; resize: vertical; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 50; max-width: min(92vw, 460px); background: var(--ink); color: var(--bg); padding: 11px 18px; border-radius: 12px; font-weight: 500; box-shadow: var(--shadow); }
 @media (max-width: 979px) { .toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); } }
 @media (prefers-reduced-motion: no-preference) { .btn, .chip, .seg button, .prov { transition: background-color .15s, border-color .15s; } }
+
+.notebar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.notedoc { display: grid; gap: 12px; }
+.nsec { border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); overflow: hidden; }
+.nsec h3 { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.nsec .nbody { padding: 4px 14px 10px; }
+.nrow { display: grid; grid-template-columns: minmax(120px, 190px) 1fr; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--line); }
+.nrow:last-child { border-bottom: 0; }
+.nrow dt { color: var(--ink-3); font-weight: 600; margin: 0; }
+.nrow dd { margin: 0; overflow-wrap: anywhere; }
+.nsec ul { margin: 6px 0 0; padding-left: 18px; }
+.nsec li { padding: 3px 0; }
+.nsec p.ntxt { padding: 8px 0 2px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.nsec p.ntxt.strong { font-weight: 700; }
+.nfoot { color: var(--ink-3); font-size: 12px; }
+@media (max-width: 560px) { .nrow { grid-template-columns: 1fr; gap: 0; } }
 </style>
 
 <div class="wrap">
@@ -412,11 +428,20 @@ textarea.input { min-height: 92px; resize: vertical; }
       </section>
 
       <section class="card stepcard" data-step="6" aria-labelledby="h-remarks">
-        <div class="card-head"><span class="step">6</span><h2 id="h-remarks">Counsellor remarks</h2><p>Goes into the note and the CSV</p></div>
+        <div class="card-head"><span class="step">6</span><h2 id="h-remarks">Counsellor remarks</h2><p>Goes into the note</p></div>
         <div class="field">
           <label for="q-remarks">Advice given, documents needed, next steps</label>
           <textarea id="q-remarks" class="input" placeholder="e.g. Student to send CoE and OSHC details by Friday. Discussed bridging visa A."></textarea>
         </div>
+      </section>
+
+      <section class="card stepcard" data-step="7" aria-labelledby="h-note">
+        <div class="card-head"><span class="step">7</span><h2 id="h-note">Consultation note</h2><p>Ready to copy</p></div>
+        <div class="notebar">
+          <p class="hint" id="note-date"></p>
+          <button type="button" class="btn primary" id="note-copy-btn">Copy note</button>
+        </div>
+        <div id="note-doc" class="notedoc"></div>
       </section>
     </div>
 
@@ -428,10 +453,9 @@ textarea.input { min-height: 92px; resize: vertical; }
         <h3 class="eyebrow" style="margin-bottom:12px">Save this consultation</h3>
         <div class="actions">
           <button type="button" class="btn primary" id="copy-note-btn">Copy consultation note</button>
-          <button type="button" class="btn" id="csv-btn">Download CSV</button>
           <button type="button" class="btn link" id="row-btn">Copy as a spreadsheet row</button>
         </div>
-        <p class="hint" style="margin-top:10px">Nothing is stored in this page. Copy the note or download the CSV before you reset or close it.</p>
+        <p class="hint" style="margin-top:10px">Nothing is stored in this page. Copy the note before you reset or close it.</p>
       </section>
       <section class="card">
         <h3 class="eyebrow">Key notes for this student</h3>
@@ -750,7 +774,7 @@ textarea.input { min-height: 92px; resize: vertical; }
     syncForm(); render(true);
   }
 
-  /* ---------- note + CSV ---------- */
+  /* ---------- note ---------- */
   function noteData() {
     const ev = evaluate(state), r = ev.rec, info = ev.info;
     const when = new Date();
@@ -822,35 +846,41 @@ textarea.input { min-height: 92px; resize: vertical; }
     ];
     return cols;
   }
-  function csvCell(val, kind) {
-    let s = val == null ? '' : String(val);
-    s = s.replace(/\r?\n/g, ' ');
-    if (kind === 'phone' && s) return '"=""' + s.replace(/"/g, '""') + '"""';
-    if (/^[=+\-@\t]/.test(s)) s = "'" + s;
-    return '"' + s.replace(/"/g, '""') + '"';
+
+  /* ---------- note view (organised, mirrors the copied text) ---------- */
+  function renderNote() {
+    const blocks = buildNote().split('\n\n');
+    const plain = ['LODGEMENT PREDICTION', 'KEY POINTS', 'COUNSELLOR REMARKS'];
+    let html = '';
+    blocks.forEach((blk, i) => {
+      const lines = blk.split('\n');
+      if (i === 0) { $('note-date').textContent = lines.slice(1).join(' '); return; }
+      if (i === blocks.length - 1) { html += `<p class="nfoot">${esc(blk)}</p>`; return; }
+      const head = lines[0], rest = lines.slice(1);
+      let body = '';
+      if (head === 'KEY POINTS') {
+        body = '<ul>' + rest.map(l => `<li>${esc(l.replace(/^- /, ''))}</li>`).join('') + '</ul>';
+      } else if (plain.includes(head)) {
+        body = rest.map((l, j) => `<p class="ntxt${head === 'LODGEMENT PREDICTION' && j === 0 ? ' strong' : ''}">${esc(l)}</p>`).join('');
+      } else {
+        body = '<dl style="margin:0">' + rest.map(l => {
+          const k = l.indexOf(': ');
+          return k > 0 ? `<div class="nrow"><dt>${esc(l.slice(0, k))}</dt><dd>${esc(l.slice(k + 2))}</dd></div>` : `<div class="nrow"><dt></dt><dd>${esc(l)}</dd></div>`;
+        }).join('') + '</dl>';
+      }
+      html += `<section class="nsec"><h3>${esc(head)}</h3><div class="nbody">${body}</div></section>`;
+    });
+    $('note-doc').innerHTML = html;
   }
-  function buildCsv() {
-    const cols = csvRow();
-    return cols.map(c => csvCell(c[0])).join(',') + '\r\n' + cols.map(c => csvCell(c[1], c[2])).join(',') + '\r\n';
+  function copyNote() {
+    const miss = [];
+    if (!state.name.trim()) miss.push('name'); const er = contactErrors();
+    if (er.email) miss.push('a valid email'); if (er.phone) miss.push('a valid phone number');
+    copyText(buildNote(), miss.length ? 'Note copied. It is missing ' + miss.join(', ') + '.' : 'Consultation note copied');
   }
   function buildTsvRow() {
     return csvRow().map(c => String(c[1] == null ? '' : c[1]).replace(/[\t\r\n]+/g, ' ')).join('\t');
   }
-  async function downloadCsv() {
-    const csv = '﻿' + buildCsv();
-    const who = (state.name || 'student').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'student';
-    const filename = `consultation-${who}-${new Date().toISOString().slice(0, 10)}.csv`;
-    try {
-      const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
-      if (!dl) throw { code: 'unavailable' };
-      await dl.save({ filename, data: csv });
-      toast('CSV ready: ' + filename);
-    } catch (e) {
-      if (e && e.code === 'declined') { toast('Download cancelled.'); return; }
-      copyText(buildCsv(), 'Downloads are not available here, so the CSV was copied instead. Paste it into a text file or spreadsheet.');
-    }
-  }
-
   /* ---------- render ---------- */
   function syncForm() {
     const setV = (id, v) => { const el = $(id); if (el && el.value !== String(v)) el.value = v; };
@@ -930,13 +960,15 @@ textarea.input { min-height: 92px; resize: vertical; }
     $('mbar-label').textContent = on ? 'Onshore · funds to show' : 'Offshore · funds to show';
     $('mbar-total').textContent = fmtAUD(ev.totalFundsNeeded);
     updateTabs();
+    if (typeof step !== 'undefined' && step === STEPS.length) renderNote();
   }
 
   /* ---------- steps ---------- */
-  const STEPS = ['Student', 'Visa', 'Study', 'Provider', 'Fees', 'Remarks'];
+  const STEPS = ['Student', 'Visa', 'Study', 'Provider', 'Fees', 'Remarks', 'Note'];
   let step = 1;
   function showStep(scroll) {
     document.querySelectorAll('.stepcard').forEach(s => { s.hidden = Number(s.dataset.step) !== step; });
+    if (step === STEPS.length) renderNote();
     document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(Number(t.dataset.go) === step)));
     if (scroll) { const tb = $('tabs'); if (tb.getBoundingClientRect().top < 0) tb.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   }
@@ -975,7 +1007,11 @@ textarea.input { min-height: 92px; resize: vertical; }
       syncForm(); render(true);
     };
     $('preset-select').addEventListener('change', e => loadPreset(e.target.value));
-    $('reset-btn').addEventListener('click', () => { $('preset-select').value = 'blank'; loadPreset('blank'); toast('Cleared all fields'); });
+    $('reset-btn').addEventListener('click', () => {
+      $('preset-select').value = 'blank'; loadPreset('blank');
+      step = 1; showStep(false); window.scrollTo({ top: 0, behavior: 'smooth' });
+      toast('Cleared all fields');
+    });
 
     const bindInput = (id, key, type) => {
       const el = $(id); if (!el) return;
@@ -1011,13 +1047,8 @@ textarea.input { min-height: 92px; resize: vertical; }
       if (e.target.id === 'f-sort') { state.finder.sort = e.target.value; render(); }
     });
 
-    $('copy-note-btn').addEventListener('click', () => {
-      const miss = [];
-      if (!state.name.trim()) miss.push('name'); const er = contactErrors();
-      if (er.email) miss.push('a valid email'); if (er.phone) miss.push('a valid phone number');
-      copyText(buildNote(), miss.length ? 'Note copied. It is missing ' + miss.join(', ') + '.' : 'Consultation note copied');
-    });
-    $('csv-btn').addEventListener('click', downloadCsv);
+    $('copy-note-btn').addEventListener('click', copyNote);
+    $('note-copy-btn').addEventListener('click', copyNote);
     $('row-btn').addEventListener('click', () => copyText(buildTsvRow(), 'Row copied. Paste it into a spreadsheet.'));
     $('mbar-btn').addEventListener('click', () => $('results').scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }
